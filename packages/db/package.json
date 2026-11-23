@@ -1,0 +1,23 @@
+{
+  "name": "@system-dna/db",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "tsc -p tsconfig.json --noEmit",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "lint": "eslint .",
+    "test": "vitest run",
+    "probe": "node --experimental-strip-types src/supabase-verify.ts"
+  },
+  "devDependencies": {
+    "@system-dna/config": "workspace:*",
+    "@types/node": "22.20.5",
+    "@types/pg": "8.23.1",
+    "embedded-postgres": "18.7.0-beta.19",
+    "eslint": "10.15.0",
+    "pg": "8.23.1",
+    "pg-boss": "12.38.2",
+    "vitest": "5.1.1"
+  }
+}

@@ -1,0 +1,39 @@
+{
+  "name": "@system-dna/extractor",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "main": "dist/index.js",
+  "types": "dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./manifest": {
+      "types": "./dist/manifest.d.ts",
+      "default": "./dist/manifest.js"
+    }
+  },
+  "bin": {
+    "sd-extract": "dist/cli.js"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.json && node scripts/bundle.mjs && gcc -O2 -Wall -o sandbox/seccomp-exec sandbox/seccomp-exec.c",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "lint": "eslint .",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@system-dna/secrets": "workspace:*",
+    "zod": "4.6.7"
+  },
+  "devDependencies": {
+    "@system-dna/config": "workspace:*",
+    "@types/node": "22.20.5",
+    "eslint": "10.15.0",
+    "fast-check": "4.10.3",
+    "rolldown": "1.2.19",
+    "vitest": "5.1.1"
+  }
+}

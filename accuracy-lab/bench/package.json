@@ -1,0 +1,22 @@
+{
+  "name": "@system-dna/bench",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "tsc -p tsconfig.json --noEmit",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "lint": "eslint .",
+    "test": "vitest run",
+    "bench": "node src/parse-baseline.ts"
+  },
+  "dependencies": {
+    "ts-morph": "28.0.0"
+  },
+  "devDependencies": {
+    "@system-dna/config": "workspace:*",
+    "@types/node": "22.20.5",
+    "eslint": "10.15.0",
+    "vitest": "5.1.1"
+  }
+}

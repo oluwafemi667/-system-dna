@@ -1,0 +1,96 @@
+{
+  "$comment": "Pinned validation corpus (spec 16.1). Public repositories only. Commits were read from shallow clones on 2026-11-21. Private projects are NOT listed here, see docs/validation-corpus.md.",
+  "schemaVersion": 1,
+  "pinnedAt": "2026-11-21",
+  "repos": [
+    {
+      "id": "nextjs-subscription-payments",
+      "url": "https://github.com/vercel/nextjs-subscription-payments",
+      "commit": "bdd0813206e47e6b218d42f15a7976c8a0d3c3eb",
+      "commitDate": "2025-01-23",
+      "license": "MIT",
+      "usage": "public-demo-allowed",
+      "sizeClass": "S",
+      "tsFiles": 55,
+      "tsLines": 3674,
+      "frameworks": ["next", "supabase-js", "sql-migrations"],
+      "role": "smoke test",
+      "notes": "Last commit is almost two years old. Good for first end-to-end only."
+    },
+    {
+      "id": "nextjs-saas-starter",
+      "url": "https://github.com/nextjs/saas-starter",
+      "commit": "6e33e58b1e553a41fe22e6b941a7229a002de361",
+      "commitDate": "2025-12-11",
+      "license": "MIT",
+      "usage": "public-demo-allowed",
+      "sizeClass": "S",
+      "tsFiles": 41,
+      "tsLines": 3596,
+      "frameworks": ["next", "drizzle"],
+      "role": "smoke test, Drizzle coverage",
+      "notes": "Only MIT Drizzle candidate verified so far."
+    },
+    {
+      "id": "calcom",
+      "url": "https://github.com/calcom/cal.com",
+      "commit": "ae027bb70e694e2d2c44569f398d6cbcee0389b1",
+      "commitDate": "2026-11-13",
+      "license": "MIT",
+      "usage": "public-demo-allowed",
+      "sizeClass": "M-to-L",
+      "tsFiles": 5037,
+      "tsLines": 550002,
+      "frameworks": ["next", "prisma", "trpc", "hono"],
+      "role": "scale and monorepo resolution, Prisma and tRPC",
+      "notes": "Two Prisma schemas and 601 SQL migrations. LICENSE file is plain MIT with no carve-outs; no ee/ directory in this checkout."
+    },
+    {
+      "id": "documenso",
+      "url": "https://github.com/documenso/documenso",
+      "commit": "80550e78b3e4852f87e9968e24b1984c427e4430",
+      "commitDate": "2026-11-20",
+      "license": "AGPL-3.0",
+      "usage": "internal-only",
+      "sizeClass": "M",
+      "tsFiles": 2342,
+      "tsLines": 311700,
+      "frameworks": ["react-router (Remix app)", "hono", "trpc", "prisma", "kysely"],
+      "role": "route adapter for React Router / Remix, Prisma, Kysely",
+      "notes": "Not a Next.js app. Has a CLA and a packages/ee directory (64 files). Do not vendor, redistribute or show its code in public demos without a license review."
+    },
+    {
+      "id": "formbricks",
+      "url": "https://github.com/formbricks/formbricks",
+      "commit": "845176cf3e72b68493e03b4350534b52a6defa07",
+      "commitDate": "2026-11-20",
+      "license": "AGPL-3.0 with proprietary carve-outs",
+      "usage": "internal-only",
+      "sizeClass": "L",
+      "tsFiles": 6408,
+      "tsLines": 1086199,
+      "frameworks": ["next", "prisma"],
+      "role": "large Next.js plus Prisma monorepo",
+      "notes": "LICENSE: apps/web/modules/ee is under a separate commercial license (about 1,300 TypeScript files by path), and several packages carry their own terms. Exclude the ee directory from analysis input and never show its code."
+    },
+    {
+      "id": "midday",
+      "url": "https://github.com/midday-ai/midday",
+      "commit": "51587319f26a0ffaa9dfccab1920373cb65689b7",
+      "commitDate": "2026-06-13",
+      "license": "AGPL-3.0 (README states non-commercial use, commercial use needs a license)",
+      "usage": "internal-only",
+      "sizeClass": "M",
+      "tsFiles": 2032,
+      "tsLines": 349345,
+      "frameworks": ["next", "hono", "trpc", "drizzle", "supabase-js"],
+      "role": "Hono, tRPC, Drizzle and supabase-js coverage",
+      "notes": "README restricts commercial use, which is ambiguous for a commercial analysis product. Treat as internal accuracy-lab input only until a license decision is made. Last commit is five months old."
+    }
+  ],
+  "gaps": [
+    "No MIT or Apache-2.0 repository verified for Express or Fastify.",
+    "No MIT repository verified for supabase-js table access beyond the 55-file starter.",
+    "Only one small MIT Drizzle project. Medium-size Drizzle coverage currently depends on the internal-only Midday."
+  ]
+}

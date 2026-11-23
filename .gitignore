@@ -1,0 +1,14 @@
+node_modules
+dist
+.turbo
+*.log
+.env
+.env.*
+!.env.example
+coverage
+.pgdata
+.next/
+test-results/
+playwright-report/
+next-env.d.ts
+*.tsbuildinfo

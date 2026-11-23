@@ -1,0 +1,9 @@
+packages:
+  - "apps/*"
+  - "packages/*"
+  - "accuracy-lab/*"
+
+# pnpm 12 blocks dependency build scripts by default. Only this test-only package is allowed one
+# (it links the PostgreSQL binaries). Everything else stays blocked.
+allowBuilds:
+  "@embedded-postgres/linux-x64": true

@@ -1,0 +1,24 @@
+{
+  "name": "system-dna",
+  "private": true,
+  "version": "0.0.0",
+  "description": "SYSTEM DNA: evidence-backed software dependency and impact analysis",
+  "packageManager": "pnpm@12.21.0",
+  "engines": {
+    "node": ">=22.12.0"
+  },
+  "type": "module",
+  "scripts": {
+    "build": "turbo run build",
+    "typecheck": "turbo run typecheck",
+    "lint": "turbo run lint",
+    "test": "turbo run test",
+    "check": "turbo run typecheck lint test",
+    "bench": "pnpm --filter @system-dna/bench run bench"
+  },
+  "devDependencies": {
+    "turbo": "2.11.13",
+    "typescript": "6.0.3",
+    "vite": "8.3.8"
+  }
+}
