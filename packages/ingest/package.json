@@ -18,9 +18,11 @@
     "test": "vitest run"
   },
   "dependencies": {
+    "@system-dna/analyzer": "workspace:*",
     "@system-dna/authz": "workspace:*",
     "@system-dna/collector": "workspace:*",
     "@system-dna/extractor": "workspace:*",
+    "@system-dna/graph-model": "workspace:*",
     "pg": "8.23.1",
     "pg-boss": "12.38.2",
     "zod": "4.6.7"

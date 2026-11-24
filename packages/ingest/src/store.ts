@@ -1,6 +1,7 @@
 import pg from "pg";
+import type { Edge, GraphNode } from "@system-dna/graph-model";
 import { z } from "zod";
-import { StoreError, type FileRecord, type FindingRecord, type IngestStage, type JobContext, type WorkerStore } from "./ports.js";
+import { StoreError, type FileRecord, type GraphMeta, type FindingRecord, type IngestStage, type JobContext, type WorkerStore } from "./ports.js";
 
 const ContextSchema = z.strictObject({
   projectId: z.uuid(),
@@ -67,6 +68,15 @@ export class PgWorkerStore implements WorkerStore {
   }
   recordFindings(jobId: string, lease: string, batch: FindingRecord[]): Promise<number> {
     return this.call("select public.worker_record_findings($1, $2, $3::jsonb) as r", [jobId, lease, JSON.stringify(batch)]);
+  }
+  recordNodes(jobId: string, lease: string, batch: readonly GraphNode[]): Promise<number> {
+    return this.call("select public.worker_record_nodes($1, $2, $3::jsonb) as r", [jobId, lease, JSON.stringify(batch)]);
+  }
+  recordEdges(jobId: string, lease: string, batch: readonly Edge[]): Promise<number> {
+    return this.call("select public.worker_record_edges($1, $2, $3::jsonb) as r", [jobId, lease, JSON.stringify(batch)]);
+  }
+  async setGraphMeta(jobId: string, lease: string, m: GraphMeta): Promise<void> {
+    await this.call("select public.worker_set_graph_meta($1, $2, $3, $4::jsonb, $5::jsonb, $6, $7) as r", [jobId, lease, m.complete, JSON.stringify(m.partial), JSON.stringify(m.stats), m.nodes, m.edges]);
   }
   async finish(jobId: string, lease: string, expectFiles: number, expectFindings: number): Promise<void> {
     await this.call("select public.worker_finish_job($1, $2, $3, $4) as r", [jobId, lease, expectFiles, expectFindings]);

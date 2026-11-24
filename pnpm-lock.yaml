@@ -462,6 +462,9 @@ importers:
 
   packages/ingest:
     dependencies:
+      '@system-dna/analyzer':
+        specifier: workspace:*
+        version: link:../analyzer
       '@system-dna/authz':
         specifier: workspace:*
         version: link:../authz
@@ -471,6 +474,9 @@ importers:
       '@system-dna/extractor':
         specifier: workspace:*
         version: link:../../apps/extractor
+      '@system-dna/graph-model':
+        specifier: workspace:*
+        version: link:../graph-model
       pg:
         specifier: 8.23.1
         version: 8.23.1

@@ -3,6 +3,8 @@ import { signJobCapability } from "@system-dna/authz";
 import { startTestDb, type TestDb } from "@system-dna/db/testdb";
 import pg from "pg";
 import { Readable } from "node:stream";
+import { cpSync, mkdirSync, readFileSync, readdirSync, statSync } from "node:fs";
+import { dirname, join, relative } from "node:path";
 import type { IngestDeps } from "./handler.js";
 import { PgWorkerStore } from "./store.js";
 import type { Analyzer, Extractor, FetchedArchive, Fetcher, SnapshotView } from "./ports.js";
@@ -24,7 +26,7 @@ export interface Harness {
 
 let n = 0;
 export async function startHarness(): Promise<Harness> {
-  const db = await startTestDb({ migrations: ["0001_authz_spike.sql", "0002_m3b_ingestion.sql"] });
+  const db = await startTestDb({ migrations: ["0001_authz_spike.sql", "0002_m3b_ingestion.sql", "0003_graph.sql"] });
   await db.admin.query(`
     insert into auth.users (id, email) values ('${USER_A}', 'a@x.test'), ('${USER_B}', 'b@x.test');
     insert into public.projects (id, name, repo_id) values ('${PROJECT_A}', 'A', 1), ('${PROJECT_B}', 'B', 2);
@@ -103,4 +105,33 @@ export const okAnalyzer: Analyzer = { analyzerVersion: "an-test", analyze: async
 
 export function deps(h: Harness, over: Partial<IngestDeps> = {}): IngestDeps {
   return { store: h.store, fetcher: okFetcher, extractor: okExtractor(), analyzer: okAnalyzer, capabilitySecret: SECRET, workerId: "test-worker", leaseSeconds: 60, heartbeatMs: 40, ...over };
+}
+
+/**
+ * A SnapshotView backed by a real directory (for example an accuracy-lab fixture). `materialize` copies the real files,
+ * so the analyzer reads real bytes through its restricted host. Test support only.
+ */
+export function dirSnapshot(root: string): SnapshotView {
+  const paths: string[] = [];
+  const walk = (d: string): void => {
+    for (const n of readdirSync(d).sort()) {
+      const p = join(d, n);
+      if (statSync(p).isDirectory()) walk(p);
+      else paths.push(relative(root, p).split("\\").join("/"));
+    }
+  };
+  walk(root);
+  const files = paths.map((path) => ({ path, size: statSync(join(root, path)).size, sha256: SHA256, language: "typescript" as const, redacted: false, reencoded: false, quarantined: false }));
+  return {
+    manifest: { skipped: [], findings: [] },
+    files,
+    quarantined: [],
+    readFile: (p: string) => readFileSync(join(root, p)),
+    materialize: (dest: string) => {
+      for (const p of paths) {
+        mkdirSync(dirname(join(dest, p)), { recursive: true });
+        cpSync(join(root, p), join(dest, p));
+      }
+    },
+  } as unknown as SnapshotView;
 }

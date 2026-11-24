@@ -14,6 +14,7 @@ import { FetchError } from "./fetcher.js";
 import {
   AnalysisError,
   StoreError,
+  type AnalysisOutput,
   type Analyzer,
   type Extractor,
   type FileRecord,
@@ -70,8 +71,8 @@ export interface IngestDeps {
   now?: () => number;
   /** Called with ids and codes only. Never with paths, content or secrets. */
   log?: (e: IngestLogEvent) => void;
-  /** Hook for persisting the graph (nodes, edges, evidence) once the analyzer output shape is final. */
-  persistGraph?: (input: { jobId: string; lease: string; context: JobContext; snapshot: SnapshotView }) => Promise<void>;
+  /** Optional extra hook, called after the built-in graph persistence and before the snapshot is finished. */
+  persistGraph?: (input: { jobId: string; lease: string; context: JobContext; snapshot: SnapshotView; analysis: AnalysisOutput }) => Promise<void>;
 }
 
 class PipelineError extends Error {
@@ -225,7 +226,20 @@ export async function runIngestionJob(deps: IngestDeps, rawPayload: unknown, out
         signal.throwIfAborted();
         await store.recordFindings(jobId, token, part);
       }
-      if (deps.persistGraph) await deps.persistGraph({ jobId, lease: token, context: ctx, snapshot });
+      const graph = analysis.graph;
+      if (graph) {
+        const gb = Math.min(batchSize, 1000);
+        for (const part of chunks([...graph.nodes], gb)) {
+          signal.throwIfAborted();
+          await store.recordNodes(jobId, token, part);
+        }
+        for (const part of chunks([...graph.edges], gb)) {
+          signal.throwIfAborted();
+          await store.recordEdges(jobId, token, part);
+        }
+        await store.setGraphMeta(jobId, token, { complete: graph.complete, partial: graph.partial, stats: graph.stats, nodes: graph.nodes.length, edges: graph.edges.length });
+      }
+      if (deps.persistGraph) await deps.persistGraph({ jobId, lease: token, context: ctx, snapshot, analysis });
       signal.throwIfAborted();
       await store.finish(jobId, token, files.length, findings.length);
       return { files: files.length, findings: findings.length };

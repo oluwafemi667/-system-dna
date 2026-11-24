@@ -4,6 +4,7 @@
  */
 import type { Readable } from "node:stream";
 import type { Snapshot } from "@system-dna/collector";
+import type { Edge, GraphNode } from "@system-dna/graph-model";
 
 /** A public GitHub repository at ONE immutable commit. */
 export interface RepoSpec {
@@ -48,8 +49,21 @@ export interface Extractor {
   extract<T>(input: { archive: FetchedArchive; signal: AbortSignal }, use: (snapshot: SnapshotView) => Promise<T>): Promise<ExtractorResult<T>>;
 }
 
+/** The evidence-backed graph an analyzer produced. Persisted in the persisting stage; the database re-checks integrity. */
+export interface GraphPayload {
+  nodes: readonly GraphNode[];
+  edges: readonly Edge[];
+  /** False whenever anything was skipped, capped or timed out. Never a claim of runtime completeness. */
+  complete: boolean;
+  partial: readonly { reason: string; detail: string }[];
+  /** Numbers only (counts, tier split). Never paths or text. */
+  stats: Record<string, number>;
+}
+
 export interface AnalysisOutput {
   analyzerVersion: string;
+  /** Absent for analyzers that produce no graph. Then the snapshot has files and findings but no nodes or edges. */
+  graph?: GraphPayload;
   /** Small counts only. They are stored as a stage checkpoint, so they must never hold paths, snippets or secrets. */
   summary: Record<string, number>;
 }
@@ -102,6 +116,15 @@ export interface FindingRecord {
   endLine?: number;
 }
 
+export interface GraphMeta {
+  complete: boolean;
+  partial: readonly { reason: string; detail: string }[];
+  stats: Record<string, number>;
+  /** What the worker believes it wrote. The database refuses to continue if the rows disagree. */
+  nodes: number;
+  edges: number;
+}
+
 export type StoreErrorCode = "lease_held" | "job_terminal" | "not_found" | "lease_lost" | "cancelled" | "db_error";
 
 export class StoreError extends Error {
@@ -125,6 +148,9 @@ export interface WorkerStore {
   openSnapshot(jobId: string, lease: string, extractorVersion: string, analyzerVersion: string): Promise<string>;
   recordFiles(jobId: string, lease: string, batch: FileRecord[]): Promise<number>;
   recordFindings(jobId: string, lease: string, batch: FindingRecord[]): Promise<number>;
+  recordNodes(jobId: string, lease: string, batch: readonly GraphNode[]): Promise<number>;
+  recordEdges(jobId: string, lease: string, batch: readonly Edge[]): Promise<number>;
+  setGraphMeta(jobId: string, lease: string, meta: GraphMeta): Promise<void>;
   finish(jobId: string, lease: string, expectFiles: number, expectFindings: number): Promise<void>;
   /** Returns the new job status: queued (retry), failed or poison. */
   fail(jobId: string, lease: string, stage: IngestStage | null, code: string, retryable: boolean): Promise<"queued" | "failed" | "poison">;
