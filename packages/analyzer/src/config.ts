@@ -35,6 +35,8 @@ export interface ProjectConfig {
   paths: Record<string, string[]>;
   /** Absolute baseUrl inside the tree, if one was given and honoured. */
   baseUrl: string | undefined;
+  /** Alias keys the repository declared whose targets were all refused (outside the tree). They are aliases, not packages. */
+  refusedAliasKeys: string[];
   notes: ConfigNote[];
 }
 
@@ -159,6 +161,7 @@ export function loadProjectConfig(fs: TreeFS, configPath: string): ProjectConfig
   }
 
   const paths: Record<string, string[]> = {};
+  const refusedAliasKeys: string[] = [];
   if (raw.paths) {
     const base = baseUrl ?? fs.abs(raw.pathsDir ?? dir);
     for (const [key, targets] of Object.entries(raw.paths)) {
@@ -169,6 +172,7 @@ export function loadProjectConfig(fs: TreeFS, configPath: string): ProjectConfig
         else notes.push({ config: configPath, kind: "paths_target_outside_tree", detail: `${key} -> ${t}`.slice(0, 160) });
       }
       if (ok.length > 0) paths[key] = ok;
+      else refusedAliasKeys.push(key);
     }
   }
   // TypeScript 6 deprecates baseUrl. Its resolution rule (bare specifiers under baseUrl) is expressed as a catch-all path.
@@ -176,10 +180,10 @@ export function loadProjectConfig(fs: TreeFS, configPath: string): ProjectConfig
     const fallback = `${baseUrl}/*`;
     paths["*"] = [...(paths["*"] ?? []), fallback];
   }
-  return { configPath, dir, paths, baseUrl, notes };
+  return { configPath, dir, paths, baseUrl, refusedAliasKeys, notes };
 }
 
-export const DEFAULT_PROJECT: ProjectConfig = { configPath: "", dir: "", paths: {}, baseUrl: undefined, notes: [] };
+export const DEFAULT_PROJECT: ProjectConfig = { configPath: "", dir: "", paths: {}, baseUrl: undefined, refusedAliasKeys: [], notes: [] };
 
 /** Compiler options built from the allowlisted parts of the config plus our own fixed choices. */
 export function compilerOptionsFor(fs: TreeFS, project: ProjectConfig): ts.CompilerOptions {

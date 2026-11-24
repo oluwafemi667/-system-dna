@@ -1,0 +1,49 @@
+{
+  "complete": [
+    "imports",
+    "calls",
+    "extends",
+    "handles"
+  ],
+  "nodes": [
+    "file:src/a.ts",
+    "file:src/b.ts",
+    "file:src/index.ts",
+    "file:src/main.ts",
+    "sym:src/a.ts#foo",
+    "sym:src/b.ts#bar",
+    "sym:src/main.ts#run"
+  ],
+  "edges": [
+    {
+      "src": "file:src/index.ts",
+      "relation": "imports",
+      "dst": "file:src/a.ts",
+      "resolution": "resolved"
+    },
+    {
+      "src": "file:src/index.ts",
+      "relation": "imports",
+      "dst": "file:src/b.ts",
+      "resolution": "resolved"
+    },
+    {
+      "src": "file:src/main.ts",
+      "relation": "imports",
+      "dst": "file:src/index.ts",
+      "resolution": "resolved"
+    },
+    {
+      "src": "sym:src/main.ts#run",
+      "relation": "calls",
+      "dst": "sym:src/a.ts#foo",
+      "resolution": "resolved"
+    },
+    {
+      "src": "sym:src/main.ts#run",
+      "relation": "calls",
+      "dst": "sym:src/b.ts#bar",
+      "resolution": "resolved"
+    }
+  ]
+}

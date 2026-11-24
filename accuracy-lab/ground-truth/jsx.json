@@ -1,0 +1,26 @@
+{
+  "complete": [
+    "imports",
+    "calls",
+    "extends",
+    "handles"
+  ],
+  "nodes": [
+    "sym:src/Button.tsx#Button",
+    "sym:src/Page.tsx#Page"
+  ],
+  "edges": [
+    {
+      "src": "file:src/Page.tsx",
+      "relation": "imports",
+      "dst": "file:src/Button.tsx",
+      "resolution": "resolved"
+    },
+    {
+      "src": "sym:src/Page.tsx#Page",
+      "relation": "references",
+      "dst": "sym:src/Button.tsx#Button",
+      "resolution": "resolved"
+    }
+  ]
+}

@@ -1,0 +1,32 @@
+{
+  "complete": [
+    "imports",
+    "calls",
+    "extends",
+    "handles"
+  ],
+  "nodes": [
+    "sym:src/lib/util.ts#util",
+    "sym:src/app.ts#app"
+  ],
+  "edges": [
+    {
+      "src": "file:src/app.ts",
+      "relation": "imports",
+      "dst": "file:src/lib/util.ts",
+      "resolution": "resolved"
+    },
+    {
+      "src": "file:src/app.ts",
+      "relation": "imports",
+      "dst": null,
+      "resolution": "unresolved"
+    },
+    {
+      "src": "sym:src/app.ts#app",
+      "relation": "calls",
+      "dst": "sym:src/lib/util.ts#util",
+      "resolution": "resolved"
+    }
+  ]
+}

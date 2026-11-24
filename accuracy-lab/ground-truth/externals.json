@@ -1,0 +1,39 @@
+{
+  "complete": [
+    "imports",
+    "calls",
+    "extends",
+    "handles"
+  ],
+  "nodes": [
+    "external:zod",
+    "external:node:fs",
+    "sym:src/ext.ts#schema"
+  ],
+  "edges": [
+    {
+      "src": "file:src/ext.ts",
+      "relation": "imports",
+      "dst": "external:zod",
+      "resolution": "resolved"
+    },
+    {
+      "src": "file:src/ext.ts",
+      "relation": "imports",
+      "dst": "external:node:fs",
+      "resolution": "resolved"
+    },
+    {
+      "src": "sym:src/ext.ts#schema",
+      "relation": "calls",
+      "dst": "external:zod",
+      "resolution": "resolved"
+    },
+    {
+      "src": "sym:src/ext.ts#schema",
+      "relation": "calls",
+      "dst": "external:node:fs",
+      "resolution": "resolved"
+    }
+  ]
+}

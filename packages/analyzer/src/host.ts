@@ -70,6 +70,6 @@ export function createRestrictedHost(fs: TreeFS, options: ts.CompilerOptions, ca
       return rel === undefined ? [] : fs.childDirs(rel);
     },
     realpath: (p) => p,
-    getEnvironmentVariables: () => ({}),
+    getEnvironmentVariable: () => undefined,
   };
 }

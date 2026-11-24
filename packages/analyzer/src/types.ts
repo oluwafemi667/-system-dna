@@ -49,6 +49,8 @@ export interface AnalysisInput {
   /** Relative paths of the files in the tree (from the validated manifest). Only these are visible. */
   files: readonly string[];
   options?: AnalyzerOptions;
+  /** Checked between files. An abort throws an Error named `AbortError`. */
+  signal?: AbortSignal | undefined;
 }
 
 export interface AnalysisStats {
