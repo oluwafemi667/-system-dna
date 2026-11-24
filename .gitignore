@@ -12,3 +12,6 @@ test-results/
 playwright-report/
 next-env.d.ts
 *.tsbuildinfo
+
+# compiled by the extractor sandbox from seccomp-exec.c; never committed
+apps/extractor/sandbox/seccomp-exec
