@@ -299,6 +299,34 @@ importers:
         specifier: 5.1.1
         version: 5.1.1(@opentelemetry/api@1.10.0)(@types/node@22.20.5)(jsdom@31.0.1)(vite@8.3.8(@types/node@22.20.5)(jiti@2.7.0))
 
+  packages/analyzer:
+    dependencies:
+      '@system-dna/graph-model':
+        specifier: workspace:*
+        version: link:../graph-model
+      typescript:
+        specifier: 6.0.3
+        version: 6.0.3
+      zod:
+        specifier: 4.6.7
+        version: 4.6.7
+    devDependencies:
+      '@system-dna/config':
+        specifier: workspace:*
+        version: link:../config
+      '@types/node':
+        specifier: 22.20.5
+        version: 22.20.5
+      eslint:
+        specifier: 10.15.0
+        version: 10.15.0(jiti@2.7.0)
+      fast-check:
+        specifier: 4.10.3
+        version: 4.10.3
+      vitest:
+        specifier: 5.1.1
+        version: 5.1.1(@opentelemetry/api@1.10.0)(@types/node@22.20.5)(jsdom@31.0.1)(vite@8.3.8(@types/node@22.20.5)(jiti@2.7.0))
+
   packages/authz:
     dependencies:
       zod:
@@ -317,6 +345,31 @@ importers:
       fast-check:
         specifier: 4.10.3
         version: 4.10.3
+      vitest:
+        specifier: 5.1.1
+        version: 5.1.1(@opentelemetry/api@1.10.0)(@types/node@22.20.5)(jsdom@31.0.1)(vite@8.3.8(@types/node@22.20.5)(jiti@2.7.0))
+
+  packages/collector:
+    dependencies:
+      '@system-dna/extractor':
+        specifier: workspace:*
+        version: link:../../apps/extractor
+      '@system-dna/secrets':
+        specifier: workspace:*
+        version: link:../secrets
+      zod:
+        specifier: 4.6.7
+        version: 4.6.7
+    devDependencies:
+      '@system-dna/config':
+        specifier: workspace:*
+        version: link:../config
+      '@types/node':
+        specifier: 22.20.5
+        version: 22.20.5
+      eslint:
+        specifier: 10.15.0
+        version: 10.15.0(jiti@2.7.0)
       vitest:
         specifier: 5.1.1
         version: 5.1.1(@opentelemetry/api@1.10.0)(@types/node@22.20.5)(jsdom@31.0.1)(vite@8.3.8(@types/node@22.20.5)(jiti@2.7.0))
@@ -403,6 +456,46 @@ importers:
       fast-check:
         specifier: 4.10.3
         version: 4.10.3
+      vitest:
+        specifier: 5.1.1
+        version: 5.1.1(@opentelemetry/api@1.10.0)(@types/node@22.20.5)(jsdom@31.0.1)(vite@8.3.8(@types/node@22.20.5)(jiti@2.7.0))
+
+  packages/ingest:
+    dependencies:
+      '@system-dna/authz':
+        specifier: workspace:*
+        version: link:../authz
+      '@system-dna/collector':
+        specifier: workspace:*
+        version: link:../collector
+      '@system-dna/extractor':
+        specifier: workspace:*
+        version: link:../../apps/extractor
+      pg:
+        specifier: 8.23.1
+        version: 8.23.1
+      pg-boss:
+        specifier: 12.38.2
+        version: 12.38.2(@opentelemetry/api@1.10.0)
+      zod:
+        specifier: 4.6.7
+        version: 4.6.7
+    devDependencies:
+      '@system-dna/config':
+        specifier: workspace:*
+        version: link:../config
+      '@system-dna/db':
+        specifier: workspace:*
+        version: link:../db
+      '@types/node':
+        specifier: 22.20.5
+        version: 22.20.5
+      '@types/pg':
+        specifier: 8.23.1
+        version: 8.23.1
+      eslint:
+        specifier: 10.15.0
+        version: 10.15.0(jiti@2.7.0)
       vitest:
         specifier: 5.1.1
         version: 5.1.1(@opentelemetry/api@1.10.0)(@types/node@22.20.5)(jsdom@31.0.1)(vite@8.3.8(@types/node@22.20.5)(jiti@2.7.0))

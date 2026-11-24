@@ -1,0 +1,21 @@
+# TEMPLATE for one extraction job per Fly Machine. Not deployed. The Fly isolation gate
+# (infra/isolation/fly-test.sh) has NOT passed yet, so nothing untrusted may run on this.
+app = "REPLACE-sd-extract"
+primary_region = "iad"
+
+[build]
+  dockerfile = "../../apps/extractor/Dockerfile"
+
+# No [http_service], no [[services]]: nothing listens, nothing is exposed.
+# No [mounts]: no volumes. Scratch is a tmpfs created by the sandbox launcher.
+
+[[vm]]
+  size = "shared-cpu-2x"
+  memory = "4gb"
+
+# Machines are created per job through the Machines API with these settings (the API field names differ from toml):
+#   config.auto_destroy = true       destroy when the process exits
+#   config.restart.policy = "no"     never restart a job
+#   config.services = []             no ports
+#   config.guest = { cpu_kind: "shared", cpus: 2, memory_mb: 4096 }
+#   config.init.cmd = [worker entrypoint]   the worker runs launch.sh as a child

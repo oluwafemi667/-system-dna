@@ -1,0 +1,15 @@
+**/node_modules
+**/dist
+**/.turbo
+**/.next
+**/*.log
+**/.env
+**/.env.*
+.git
+accuracy-lab
+infra/isolation/results
+docs
+apps/web
+packages/ui
+packages/db
+packages/design-tokens
