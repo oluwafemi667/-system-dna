@@ -55,8 +55,8 @@ jobs:
           node-version-file: .nvmrc
           cache: pnpm
       - run: pnpm install --frozen-lockfile
-      - run: pnpm --filter @system-dna/design-tokens build
-      - run: pnpm --filter @system-dna/web build
+      # Build the web app and every workspace package it depends on (design-tokens, graph-model, ui, ...).
+      - run: pnpm turbo run build --filter=@system-dna/web...
         env:
           NEXT_TELEMETRY_DISABLED: "1"
       - run: pnpm --filter @system-dna/web exec playwright install --with-deps chromium
