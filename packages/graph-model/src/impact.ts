@@ -9,7 +9,7 @@
  * no destination (unresolved) cannot be walked, so it is reported separately as `unresolvedInScope`: the places the
  * analysis could not follow, which is where a hidden dependency might be.
  */
-import { weakestTier, type Edge, type GraphNode, type Resolution } from "@system-dna/graph-model";
+import { weakestTier, type Edge, type GraphNode, type Resolution } from "./index.js";
 
 const RANK: Record<Resolution, number> = { resolved: 2, inferred: 1, unresolved: 0 };
 

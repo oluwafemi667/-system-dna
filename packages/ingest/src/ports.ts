@@ -148,6 +148,7 @@ export interface WorkerStore {
   openSnapshot(jobId: string, lease: string, extractorVersion: string, analyzerVersion: string): Promise<string>;
   recordFiles(jobId: string, lease: string, batch: FileRecord[]): Promise<number>;
   recordFindings(jobId: string, lease: string, batch: FindingRecord[]): Promise<number>;
+  recordSources(jobId: string, lease: string, batch: readonly { path: string; content: string }[]): Promise<number>;
   recordNodes(jobId: string, lease: string, batch: readonly GraphNode[]): Promise<number>;
   recordEdges(jobId: string, lease: string, batch: readonly Edge[]): Promise<number>;
   setGraphMeta(jobId: string, lease: string, meta: GraphMeta): Promise<void>;

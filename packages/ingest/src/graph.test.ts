@@ -111,3 +111,27 @@ describe("real analysis persisted end to end", () => {
     expect((await rows("select count(*)::int n from public.graph_edges where snapshot_id = $1 and edge_id = 'dangling'", [snaps[0].id]))[0].n).toBe(0);
   });
 });
+
+describe("redacted source text", () => {
+  it("stores the text of the analyzed files so the workbench can show evidence in context", async () => {
+    const j = await h.newJob();
+    await runIngestionJob(deps(h, { extractor: okExtractor(dirSnapshot(`${FIXTURES}barrel`)), analyzer: typescriptAnalyzer() }), j.payload);
+    const snap = (await rows("select id from public.snapshots where job_id = $1", [j.jobId]))[0].id as string;
+    const r = await rows("select path, content, line_count from public.file_sources where snapshot_id = $1 and path = 'src/main.ts'", [snap]);
+    expect(r).toHaveLength(1);
+    expect(r[0].content).toContain("export function run()");
+    // the evidence line range points at real text in the stored source
+    const line = (r[0].content as string).split("\n")[3];
+    expect(line).toContain("foo()");
+  });
+
+  it("skips binary and invalid UTF-8 instead of storing them lossily", async () => {
+    const { selectSources } = await import("./sources.js");
+    const files: Record<string, Buffer> = { "a.ts": Buffer.from("ok"), "b.bin": Buffer.from([0xff, 0xfe, 0x00, 0x01]), "c.ts": Buffer.from("nul\u0000inside"), "bom.ts": Buffer.from("﻿x") };
+    const snap = { readFile: (p: string) => files[p]! } as never;
+    const r = selectSources(snap, Object.keys(files));
+    expect(r.records.map((x) => x.path).sort()).toEqual(["a.ts", "bom.ts"]);
+    expect(r.records.find((x) => x.path === "bom.ts")?.content).toBe("x");
+    expect(r.skipped.binary).toBe(2);
+  });
+});

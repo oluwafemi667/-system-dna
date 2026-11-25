@@ -127,3 +127,4 @@ export const NodeSchema = z
     }
   });
 export type GraphNode = z.infer<typeof NodeSchema>;
+export { impactOf, type Affected, type ImpactOptions, type ImpactResult } from "./impact.js";

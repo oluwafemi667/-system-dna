@@ -69,6 +69,9 @@ export class PgWorkerStore implements WorkerStore {
   recordFindings(jobId: string, lease: string, batch: FindingRecord[]): Promise<number> {
     return this.call("select public.worker_record_findings($1, $2, $3::jsonb) as r", [jobId, lease, JSON.stringify(batch)]);
   }
+  recordSources(jobId: string, lease: string, batch: readonly { path: string; content: string }[]): Promise<number> {
+    return this.call("select public.worker_record_sources($1, $2, $3::jsonb) as r", [jobId, lease, JSON.stringify(batch)]);
+  }
   recordNodes(jobId: string, lease: string, batch: readonly GraphNode[]): Promise<number> {
     return this.call("select public.worker_record_nodes($1, $2, $3::jsonb) as r", [jobId, lease, JSON.stringify(batch)]);
   }

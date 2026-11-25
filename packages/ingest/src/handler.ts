@@ -11,6 +11,7 @@
 import { CapabilityError, verifyJobCapability } from "@system-dna/authz";
 import { z } from "zod";
 import { FetchError } from "./fetcher.js";
+import { selectSources } from "./sources.js";
 import {
   AnalysisError,
   StoreError,
@@ -226,6 +227,12 @@ export async function runIngestionJob(deps: IngestDeps, rawPayload: unknown, out
         signal.throwIfAborted();
         await store.recordFindings(jobId, token, part);
       }
+      // Redacted text of the stored files, for the workbench and for evidence quotes.
+      const sel = selectSources(snapshot, files.map((f) => f.path));
+      for (const part of chunks(sel.records, 100)) {
+        signal.throwIfAborted();
+        await store.recordSources(jobId, token, part);
+      }
       const graph = analysis.graph;
       if (graph) {
         const gb = Math.min(batchSize, 1000);
@@ -237,7 +244,8 @@ export async function runIngestionJob(deps: IngestDeps, rawPayload: unknown, out
           signal.throwIfAborted();
           await store.recordEdges(jobId, token, part);
         }
-        await store.setGraphMeta(jobId, token, { complete: graph.complete, partial: graph.partial, stats: graph.stats, nodes: graph.nodes.length, edges: graph.edges.length });
+        const partial = sel.capped ? [...graph.partial, { reason: "sources_capped", detail: "the total stored source size limit was reached; some file text is not stored" }] : graph.partial;
+        await store.setGraphMeta(jobId, token, { complete: graph.complete && !sel.capped, partial, stats: graph.stats, nodes: graph.nodes.length, edges: graph.edges.length });
       }
       if (deps.persistGraph) await deps.persistGraph({ jobId, lease: token, context: ctx, snapshot, analysis });
       signal.throwIfAborted();
