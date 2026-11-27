@@ -14,6 +14,8 @@ const KIND_LABEL: Record<Entity["kind"], string> = {
   external: "External",
   module: "Modules",
   service: "Services",
+  type: "Types",
+  variable: "Variables",
 };
 
 const toTreeNode = (n: FileTreeEntry): TreeNode => ({
@@ -56,6 +58,16 @@ export function SidebarContent({ snapshot, workspace, onPicked }: { snapshot: Sn
   const nodes = useMemo(() => sidebarNodes(snapshot, workspace, query), [snapshot, workspace, query]);
   // While searching, every folder is open so matches are visible.
   const expanded = useMemo(() => (query.trim() ? allFolderIds(nodes) : open), [query, nodes, open]);
+
+  if (snapshot.kind === "loading" || snapshot.kind === "unavailable") {
+    return (
+      <div className="p-3" role="status">
+        <EmptyState headingLevel={2} icon="CircleDashed" title={snapshot.kind === "loading" ? "Loading the analysis" : "Analysis unavailable"}>
+          {snapshot.kind === "loading" ? "Reading the stored graph." : snapshot.reason}
+        </EmptyState>
+      </div>
+    );
+  }
 
   if (snapshot.kind === "none") {
     return (

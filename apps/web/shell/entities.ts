@@ -1,4 +1,4 @@
-import type { Edge } from "@system-dna/graph-model";
+import type { Edge, GraphNode } from "@system-dna/graph-model";
 import type { NodeKind } from "@system-dna/ui";
 
 export type EntityKind = NodeKind | "file";
@@ -9,19 +9,49 @@ export interface Entity {
   name: string;
   path: string;
   line?: number;
+  /** Extra one-line context, such as the HTTP methods of a route. */
+  detail?: string;
 }
 
 /**
- * What the workbench is showing. `none` means no analysis exists, which is the only honest state
- * until the analyzer ships. `sample` is a hand-written fixture and is always labeled as such. A real
- * analysis will add its own kind in M4 and reuse every component that reads this type.
+ * What the workbench is showing. `none` means no analysis exists. `sample` is a hand-written fixture and is always
+ * labeled as such. `analysis` is a real, evidence-backed analysis loaded from the store; `loading` and `unavailable`
+ * are the honest states while it is fetched or when it cannot be (never replaced by sample data).
  */
+export interface AnalysisFile {
+  path: string;
+  language: string | null;
+  sizeBytes: number;
+  redacted: boolean;
+  hasSource: boolean;
+}
+
+export interface AnalysisSnapshot {
+  kind: "analysis";
+  id: string;
+  label: string;
+  commit: string;
+  analyzedAt: string;
+  analyzerVersion: string;
+  graphStatus: "complete" | "partial";
+  partial: readonly { reason: string; detail: string }[];
+  stats: Readonly<Record<string, number>>;
+  findings: number;
+  entities: readonly Entity[];
+  edges: readonly Edge[];
+  nodes: readonly GraphNode[];
+  files: readonly AnalysisFile[];
+}
+
 export type Snapshot =
   | { kind: "none" }
-  | { kind: "sample"; label: string; entities: readonly Entity[]; edges: readonly Edge[]; source: Readonly<Record<string, string>> };
+  | { kind: "loading" }
+  | { kind: "unavailable"; reason: string }
+  | { kind: "sample"; label: string; entities: readonly Entity[]; edges: readonly Edge[]; source: Readonly<Record<string, string>> }
+  | AnalysisSnapshot;
 
 export function entitiesOf(s: Snapshot): readonly Entity[] {
-  return s.kind === "sample" ? s.entities : [];
+  return s.kind === "sample" || s.kind === "analysis" ? s.entities : [];
 }
 
 function subsequence(needle: string, hay: string): boolean {
@@ -61,7 +91,7 @@ export interface Relation {
 
 /** Edges touching an entity, with the entity at the other end where it resolved to one. */
 export function relationsOf(s: Snapshot, id: string): Relation[] {
-  if (s.kind !== "sample") return [];
+  if (s.kind !== "sample" && s.kind !== "analysis") return [];
   const byId = new Map(s.entities.map((e) => [e.id, e]));
   const out: Relation[] = [];
   for (const edge of s.edges) {

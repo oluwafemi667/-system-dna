@@ -246,6 +246,9 @@ importers:
       '@system-dna/graph-model':
         specifier: workspace:*
         version: link:../../packages/graph-model
+      '@system-dna/store-read':
+        specifier: workspace:*
+        version: link:../../packages/store-read
       '@system-dna/ui':
         specifier: workspace:*
         version: link:../../packages/ui
@@ -538,6 +541,34 @@ importers:
       fast-check:
         specifier: 4.10.3
         version: 4.10.3
+      vitest:
+        specifier: 5.1.1
+        version: 5.1.1(@opentelemetry/api@1.10.0)(@types/node@22.20.5)(jsdom@31.0.1)(vite@8.3.8(@types/node@22.20.5)(jiti@2.7.0))
+
+  packages/store-read:
+    dependencies:
+      '@system-dna/graph-model':
+        specifier: workspace:*
+        version: link:../graph-model
+      pg:
+        specifier: 8.23.1
+        version: 8.23.1
+    devDependencies:
+      '@system-dna/config':
+        specifier: workspace:*
+        version: link:../config
+      '@system-dna/db':
+        specifier: workspace:*
+        version: link:../db
+      '@types/node':
+        specifier: 22.20.5
+        version: 22.20.5
+      '@types/pg':
+        specifier: 8.23.1
+        version: 8.23.1
+      eslint:
+        specifier: 10.15.0
+        version: 10.15.0(jiti@2.7.0)
       vitest:
         specifier: 5.1.1
         version: 5.1.1(@opentelemetry/api@1.10.0)(@types/node@22.20.5)(jsdom@31.0.1)(vite@8.3.8(@types/node@22.20.5)(jiti@2.7.0))
