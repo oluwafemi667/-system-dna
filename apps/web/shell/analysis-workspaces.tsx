@@ -169,7 +169,7 @@ function Neighborhood({ s }: { s: AnalysisSnapshot }) {
   const col = (dir: "in" | "out") => rel.filter((r) => r.direction === dir);
   const List = ({ items, title }: { items: ReturnType<typeof col>; title: string }) => (
     <div className="flex min-w-0 flex-1 flex-col gap-2">
-      <h3 className="text-meta font-medium text-text-2">{title} ({items.length})</h3>
+      <h2 className="text-meta font-medium text-text-2">{title} ({items.length})</h2>
       {items.length === 0 ? <p className="text-meta text-text-3">None recorded.</p> : null}
       <ul className="flex max-h-[60vh] flex-col gap-1 overflow-y-auto">
         {items.slice(0, 200).map((r) => (

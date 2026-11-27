@@ -4,8 +4,10 @@ import { Button, CodeBlock, EmptyState, EntityChip, Icon, KeyValueList, PathLabe
 import { entitiesOf, relationsOf, type Entity, type Snapshot } from "./entities";
 import { useShell } from "./context";
 import { useSource } from "./analysis";
+import { AskPanel } from "./ask";
 import { workspaceHref } from "./nav";
 import { useRouter } from "next/navigation";
+import { useState } from "react";
 
 function Chip({ e, selected }: { e: Entity; selected?: boolean }) {
   return e.kind === "file" ? (
@@ -22,6 +24,7 @@ function Chip({ e, selected }: { e: Entity; selected?: boolean }) {
 export function InspectorContent({ snapshot }: { snapshot: Snapshot }) {
   const { selectedId, select } = useShell();
   const router = useRouter();
+  const [asking, setAsking] = useState<string | null>(null);
   const entity = entitiesOf(snapshot).find((e) => e.id === selectedId);
   const analysisId = snapshot.kind === "analysis" ? snapshot.id : null;
   const hasSource = snapshot.kind === "analysis" ? Boolean(entity && snapshot.files.find((f) => f.path === entity.path)?.hasSource) : false;
@@ -129,17 +132,16 @@ export function InspectorContent({ snapshot }: { snapshot: Snapshot }) {
           >
             Show impact
           </Button>
-          <Button size="sm" icon="Info" disabled aria-describedby="why-ask">
+          <Button size="sm" icon="Info" disabled={snapshot.kind !== "analysis"} aria-pressed={asking === entity.id} onClick={() => setAsking(asking === entity.id ? null : entity.id)}>
             Ask about this
           </Button>
         </div>
         {snapshot.kind !== "analysis" ? (
           <p className="text-meta text-text-3">Show impact: impact analysis needs a real analysis. The sample is a hand-written fixture.</p>
         ) : null}
-        <p id="why-ask" className="text-meta text-text-3">
-          Ask about this: the assistant is not configured in this build.
-        </p>
+        {snapshot.kind !== "analysis" ? <p className="text-meta text-text-3">Ask about this: the assistant answers only for real analyses.</p> : null}
       </section>
+      {snapshot.kind === "analysis" && asking === entity.id ? <AskPanel key={entity.id} analysisId={snapshot.id} entity={entity} /> : null}
     </div>
   );
 }
