@@ -133,6 +133,9 @@ export function InspectorContent({ snapshot }: { snapshot: Snapshot }) {
             Ask about this
           </Button>
         </div>
+        {snapshot.kind !== "analysis" ? (
+          <p className="text-meta text-text-3">Show impact: impact analysis needs a real analysis. The sample is a hand-written fixture.</p>
+        ) : null}
         <p id="why-ask" className="text-meta text-text-3">
           Ask about this: the assistant is not configured in this build.
         </p>

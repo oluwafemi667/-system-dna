@@ -41,7 +41,7 @@ test.describe("desktop shell", () => {
     await expect(inspector.getByRole("heading", { name: "createInvoice" })).toBeVisible();
     await expect(inspector.getByText("writes to")).toBeVisible();
     await expect(inspector.getByRole("button", { name: "Show impact" })).toBeDisabled();
-    await expect(inspector.getByText("impact analysis is not built yet")).toBeVisible();
+    await expect(inspector.getByText("impact analysis needs a real analysis")).toBeVisible();
     expect(await scan(page)).toEqual([]);
     await expect(page).toHaveScreenshot("sample-inspector.png");
     // Following a relation moves the selection.
