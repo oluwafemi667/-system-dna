@@ -1,0 +1,13 @@
+{
+  "complete": ["imports", "calls", "extends", "handles"],
+  "nodes": [
+    "file:packages/a/src/index.ts",
+    "file:packages/b/src/index.ts",
+    "sym:packages/a/src/index.ts#greet",
+    "sym:packages/b/src/index.ts#welcome"
+  ],
+  "edges": [
+    { "src": "file:packages/b/src/index.ts", "relation": "imports", "dst": "file:packages/a/src/index.ts", "resolution": "resolved" },
+    { "src": "sym:packages/b/src/index.ts#welcome", "relation": "calls", "dst": "sym:packages/a/src/index.ts#greet", "resolution": "resolved" }
+  ]
+}

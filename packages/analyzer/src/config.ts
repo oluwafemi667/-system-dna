@@ -222,3 +222,37 @@ export function nearestConfig(fs: TreeFS, fileRel: string): string | undefined {
     dir = posix.dirname(dir) === "." ? "" : posix.dirname(dir);
   }
 }
+
+const WORKSPACE_ENTRIES = ["src/index.ts", "src/index.tsx", "index.ts", "index.tsx", "src/index.mts", "src/main.ts"];
+const MAX_WORKSPACE_PACKAGES = 500;
+
+/**
+ * Packages that live inside the analyzed tree (monorepo workspaces) resolve to their own source, because node_modules
+ * is never extracted and a workspace dependency would otherwise be misreported as an external package. Read only from
+ * package.json files inside the tree; only the `name` is used, and only entries that exist in the tree are mapped.
+ */
+export function workspacePackagePaths(fs: TreeFS): Record<string, string[]> {
+  const out: Record<string, string[]> = {};
+  let count = 0;
+  for (const rel of fs.list()) {
+    if (!rel.endsWith("package.json") || rel.split("/").includes("node_modules")) continue;
+    if (rel !== "package.json" && !rel.endsWith("/package.json")) continue;
+    const text = fs.readText(rel);
+    if (text === undefined) continue;
+    let name: unknown;
+    try {
+      name = (JSON.parse(text) as { name?: unknown }).name;
+    } catch {
+      continue;
+    }
+    if (typeof name !== "string" || name.length === 0 || name.length > 214 || name.startsWith(".")) continue;
+    const dir = rel === "package.json" ? "" : rel.slice(0, -"/package.json".length);
+    const at = (f: string): string => (dir === "" ? f : `${dir}/${f}`);
+    const entry = WORKSPACE_ENTRIES.map(at).find((f) => fs.has(f));
+    if (entry === undefined || out[name] !== undefined) continue;
+    out[name] = [entry];
+    out[`${name}/*`] = [at("src/*"), at("*")];
+    if (++count >= MAX_WORKSPACE_PACKAGES) break;
+  }
+  return out;
+}

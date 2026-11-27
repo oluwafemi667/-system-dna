@@ -12,7 +12,7 @@ import ts from "typescript";
 import { posix } from "node:path";
 import { performance } from "node:perf_hooks";
 import { tierSplit, type Edge, type Evidence, type GraphNode, type NodeKind, type Relation, type Resolution } from "@system-dna/graph-model";
-import { compilerOptionsFor, DEFAULT_PROJECT, loadProjectConfig, nearestConfig, type ConfigNote, type ProjectConfig } from "./config.js";
+import { compilerOptionsFor, DEFAULT_PROJECT, workspacePackagePaths, loadProjectConfig, nearestConfig, type ConfigNote, type ProjectConfig } from "./config.js";
 import { shortId, snippetHash } from "./hash.js";
 import { createRestrictedHost, newHostCaches } from "./host.js";
 import { TreeFS } from "./treefs.js";
@@ -220,12 +220,13 @@ export function analyzeTree(input: AnalysisInput): AnalysisResult {
     return r !== undefined && fs.has(r) ? r : undefined;
   };
 
+  const workspacePaths = workspacePackagePaths(fs);
   for (const [configPath, rels] of [...groups.entries()].sort(([a], [z]) => a.localeCompare(z))) {
     if (timedOut) break;
     const project = configPath === "" ? DEFAULT_PROJECT : loadProjectConfig(fs, configPath);
     configNotes.push(...project.notes);
     stats.projects += 1;
-    const options = compilerOptionsFor(fs, project);
+    const options = compilerOptionsFor(fs, { ...project, paths: { ...workspacePaths, ...project.paths } });
     const host = createRestrictedHost(fs, options, caches);
     const roots = rels.filter((r) => fs.readText(r) !== undefined).map((r) => fs.abs(r));
     if (roots.length === 0) continue;
