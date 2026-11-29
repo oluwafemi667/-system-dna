@@ -65,7 +65,7 @@ function Overview({ s }: { s: AnalysisSnapshot }) {
         <StatTable
           caption="Inventory"
           rows={[
-            ...["file", "function", "service", "type", "variable", "route", "external"].map((k) => ({ label: k === "service" ? "Classes" : k === "function" ? "Functions and methods" : `${k[0]!.toUpperCase()}${k.slice(1)}s`, value: kinds.get(k) ?? 0 })),
+            ...["file", "function", "service", "type", "variable", "route", "table", "external"].map((k) => ({ label: k === "service" ? "Classes" : k === "function" ? "Functions and methods" : `${k[0]!.toUpperCase()}${k.slice(1)}s`, value: kinds.get(k) ?? 0 })),
             { label: "Relations", value: s.edges.length },
             { label: "Resolved", value: tiers.resolved, detail: "Confirmed by the TypeScript checker" },
             { label: "Inferred", value: tiers.inferred, detail: "The relation exists; the target is a best determination" },
@@ -242,11 +242,48 @@ function Api({ s }: { s: AnalysisSnapshot }) {
   );
 }
 
-function Data() {
+function Data({ s }: { s: AnalysisSnapshot }) {
+  const { selectedId, select } = useShell();
+  const byId = new Map(s.entities.map((e) => [e.id, e]));
+  const tables = s.entities.filter((e) => e.kind === "table");
+  if (tables.length === 0) {
+    return (
+      <EmptyState headingLevel={2} icon="Database" title="No data access detected">
+        The analyzer looks for query-builder calls such as <code className="font-mono">client.from("table").select()</code> with a literal table name. None were found in this repository. Nothing is inferred from names or guessed from imports.
+      </EmptyState>
+    );
+  }
   return (
-    <EmptyState headingLevel={2} icon="Database" title="No data access detected">
-      This analyzer does not detect database tables or queries yet, so none are shown. Nothing is inferred from names or guessed from imports.
-    </EmptyState>
+    <div className="flex flex-col gap-3">
+      <p className="text-meta text-text-2">
+        Tables are inferred from query-builder calls with a literal table name. The package types are not available, so each relation is marked inferred, never resolved. Dynamic table names are not guessed.
+      </p>
+      <ul className="flex flex-col divide-y divide-line-1 rounded-panel border border-line-1 bg-bg-1">
+        {tables.map((t) => {
+          const uses = s.edges.filter((e) => e.dst === t.id && (e.relation === "reads" || e.relation === "writes"));
+          return (
+            <li key={t.id} className="flex flex-col gap-1 px-3 py-2">
+              <button type="button" onClick={() => select(t.id)} aria-pressed={selectedId === t.id} className="flex items-center gap-2 text-left">
+                <EntityChip kind="table" name={t.name} selected={selectedId === t.id} />
+                <span className="text-meta text-text-2">{uses.length} {uses.length === 1 ? "access" : "accesses"}</span>
+              </button>
+              {uses.slice(0, 20).map((u) => {
+                const who = byId.get(u.src);
+                return who ? (
+                  <div key={u.id} className="flex flex-wrap items-center gap-2 text-meta text-text-2">
+                    <span className="w-20 shrink-0">{u.relation === "reads" ? "read by" : "written by"}</span>
+                    <Chip e={who} />
+                    <TierBadge tier={u.resolution} />
+                    {u.evidence[0] ? <SourceRef path={u.evidence[0].file} line={u.evidence[0].startLine} /> : null}
+                  </div>
+                ) : null;
+              })}
+              {uses.length > 20 ? <p className="text-meta text-text-3">Showing 20 of {uses.length}.</p> : null}
+            </li>
+          );
+        })}
+      </ul>
+    </div>
   );
 }
 
@@ -320,7 +357,7 @@ export function AnalysisBody({ snapshot, workspace }: { snapshot: AnalysisSnapsh
     case "graph":
       return <Neighborhood s={snapshot} />;
     case "data":
-      return <Data />;
+      return <Data s={snapshot} />;
     case "api":
       return <Api s={snapshot} />;
     case "impact":

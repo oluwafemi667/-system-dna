@@ -318,6 +318,10 @@ export function analyzeTree(input: AnalysisInput): AnalysisResult {
       return id;
     }
 
+    function tableId(name: string): string {
+      return `table:${name}`;
+    }
+
     function analyzeFile(sf: ts.SourceFile, rel: string): void {
       const text = sf.text;
       const lineCount = Math.max(1, sf.getLineAndCharacterOfPosition(sf.end).line + 1);
@@ -387,7 +391,44 @@ export function analyzeTree(input: AnalysisInput): AnalysisResult {
 
       const dynamicOverride = { res: "inferred" as Resolution, reason: "dynamic import: the target is known but it loads only when this code runs" };
 
+      const READ_VERBS = new Set(["select"]);
+      const WRITE_VERBS = new Set(["insert", "update", "upsert", "delete"]);
+
+      /**
+       * Supabase-style data access: `<client>.from("table").<select|insert|update|upsert|delete>(...)`. Package types are
+       * not in the tree, so the receiver cannot be proven to be a database client. The relation is therefore always
+       * `inferred`, with that reason. The table name must be a string literal; dynamic names are not guessed.
+       */
+      const handleDataAccess = (call: ts.CallExpression): void => {
+        const callee = skipNonCodeText(call.expression);
+        if (!ts.isPropertyAccessExpression(callee) || callee.name.text !== "from" || call.arguments.length !== 1) return;
+        const arg = call.arguments[0]!;
+        if (!ts.isStringLiteral(arg) && !ts.isNoSubstitutionTemplateLiteral(arg)) return;
+        const table = arg.text;
+        if (table.length === 0 || table.length > 128 || !/^[A-Za-z0-9_.$-]+$/.test(table)) return;
+        // Walk up the chain (`.eq()`, `.order()` and so on may sit between) to the first data verb.
+        let cur: ts.Node = call;
+        let verb: string | undefined;
+        for (let hops = 0; hops < 12; hops += 1) {
+          const parent: ts.Node | undefined = cur.parent;
+          if (!parent || !ts.isPropertyAccessExpression(parent) || parent.expression !== cur) break;
+          const outer: ts.Node | undefined = parent.parent;
+          if (!outer || !ts.isCallExpression(outer) || outer.expression !== parent) break;
+          if (READ_VERBS.has(parent.name.text) || WRITE_VERBS.has(parent.name.text)) {
+            verb = parent.name.text;
+            break;
+          }
+          cur = outer;
+        }
+        if (verb === undefined) return;
+        const e = evidenceOf(sf, rel, call, `data-access-${verb}`);
+        const id = tableId(table);
+        b.addNode({ id, kind: "table", name: table, qualifiedName: table, evidence: [e] });
+        b.addEdge(ownerOf(call, rel), id, READ_VERBS.has(verb) ? "reads" : "writes", "inferred", e, `query-builder call .from("${table}").${verb}(): the receiver's type is not available, so it is not proven to be a database client`);
+      };
+
       const handleCall = (call: ts.CallExpression | ts.NewExpression): void => {
+        if (ts.isCallExpression(call)) handleDataAccess(call);
         const callee = skipNonCodeText(call.expression);
         if (ts.isCallExpression(call) && callee.kind === ts.SyntaxKind.ImportKeyword) {
           const arg = call.arguments[0];

@@ -172,3 +172,4 @@ export function createReader(connectionString: string, opts: { max?: number } = 
     },
   };
 }
+export { createFileReader, exportAnalyses } from "./files.js";

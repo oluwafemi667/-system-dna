@@ -100,6 +100,7 @@ export const NODE_KINDS = [
   "method",
   "route",
   "external",
+  "table",
 ] as const;
 export type NodeKind = (typeof NODE_KINDS)[number];
 
@@ -109,7 +110,7 @@ export const NodeSchema = z
     kind: z.enum(NODE_KINDS),
     name: z.string().min(1),
     qualifiedName: z.string().min(1),
-    /** Absent only for `external` nodes, which live outside the analyzed tree. */
+    /** Absent only for `external` and `table` nodes, which live outside the analyzed source files. */
     file: z.string().min(1).optional(),
     startLine: z.number().int().min(1).optional(),
     endLine: z.number().int().min(1).optional(),
@@ -119,8 +120,8 @@ export const NodeSchema = z
     evidence: z.array(EvidenceSchema).min(1, "a node requires at least one evidence entry"),
   })
   .superRefine((n, ctx) => {
-    if (n.kind !== "external" && !n.file) {
-      ctx.addIssue({ code: "custom", message: "only external nodes may omit file", path: ["file"] });
+    if (n.kind !== "external" && n.kind !== "table" && !n.file) {
+      ctx.addIssue({ code: "custom", message: "only external and table nodes may omit file", path: ["file"] });
     }
     if (n.startLine !== undefined && n.endLine !== undefined && n.endLine < n.startLine) {
       ctx.addIssue({ code: "custom", message: "endLine must be >= startLine", path: ["endLine"] });

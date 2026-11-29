@@ -112,8 +112,14 @@ describe("NodeSchema evidence invariants", () => {
     expect(NodeSchema.safeParse(noFile).success).toBe(false);
     expect(NodeSchema.safeParse({ ...noFile, id: "external:react", kind: "external", name: "react", qualifiedName: "react" }).success).toBe(true);
   });
+  it("accepts a table node without a file, but a function without a file is still rejected", () => {
+    const noFile: Record<string, unknown> = { ...node };
+    delete noFile["file"];
+    expect(NodeSchema.safeParse({ ...noFile, id: "table:users", kind: "table", name: "users", qualifiedName: "users" }).success).toBe(true);
+    expect(NodeSchema.safeParse({ ...noFile, id: "sym:a.ts#f", kind: "function", name: "f", qualifiedName: "f" }).success).toBe(false);
+  });
   it("rejects an unknown kind and an inverted range", () => {
-    expect(NodeSchema.safeParse({ ...node, kind: "table" }).success).toBe(false);
+    expect(NodeSchema.safeParse({ ...node, kind: "view" }).success).toBe(false);
     expect(NodeSchema.safeParse({ ...node, startLine: 5, endLine: 2 }).success).toBe(false);
   });
   it("lists every kind once", () => {

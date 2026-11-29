@@ -35,19 +35,22 @@ function allFolderIds(nodes: ReadonlyArray<TreeNode>, into = new Set<string>()):
   return into;
 }
 
+const GROUP_LIMIT = 200;
+
 /** What the sidebar lists for a workspace: files for Explore, otherwise the symbols that workspace is about. */
 export function sidebarNodes(snapshot: Snapshot, workspace: WorkspaceId, query: string): TreeNode[] {
   const all = entitiesOf(snapshot);
   if (workspace === "explore") return buildFileTree(searchEntities(all.filter((e) => e.kind === "file"), query, 500)).map(toTreeNode);
   const pool = all.filter((e) => (workspace === "data" ? e.kind === "table" : workspace === "api" ? e.kind === "route" : e.kind !== "file"));
-  const hits = searchEntities(pool, query, 500);
+  const hits = searchEntities(pool, query, Number.MAX_SAFE_INTEGER);
   const groups = new Map<Entity["kind"], Entity[]>();
   for (const e of hits) groups.set(e.kind, [...(groups.get(e.kind) ?? []), e]);
   return [...groups.entries()].map(([kind, list]) => ({
     id: `group:${kind}`,
-    label: `${KIND_LABEL[kind]} (${list.length})`,
+    // Counts are of everything that matches; only the first GROUP_LIMIT rows of a group are drawn, and the label says so.
+    label: list.length > GROUP_LIMIT ? `${KIND_LABEL[kind]} (${list.length}, first ${GROUP_LIMIT} shown, search to narrow)` : `${KIND_LABEL[kind]} (${list.length})`,
     kind: "folder" as const,
-    children: list.map((e) => ({ id: e.id, label: e.name, kind: e.kind as NodeKind | "file" })),
+    children: list.slice(0, GROUP_LIMIT).map((e) => ({ id: e.id, label: e.name, kind: e.kind as NodeKind | "file" })),
   }));
 }
 

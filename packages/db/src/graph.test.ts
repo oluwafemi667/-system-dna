@@ -78,7 +78,7 @@ const meta = (c: pg.Client, j: string, l: string, nn: number, ne: number, comple
 const finish = (c: pg.Client, j: string, l: string) => c.query("select public.worker_finish_job($1, $2, 1, 0)", [j, l]);
 
 beforeAll(async () => {
-  db = await startTestDb({ migrations: ["0001_authz_spike.sql", "0002_m3b_ingestion.sql", "0003_graph.sql"] });
+  db = await startTestDb({ migrations: ["0001_authz_spike.sql", "0002_m3b_ingestion.sql", "0003_graph.sql", "0005_table_nodes.sql"] });
   await db.admin.query(`
     insert into auth.users (id, email) values ('${UA}', 'a@x.test'), ('${UB}', 'b@x.test'), ('${UVIEW}', 'v@x.test');
     insert into public.projects (id, name, repo_id) values ('${PA}', 'A', 1), ('${PB}', 'B', 2);
@@ -121,25 +121,25 @@ describe("ACLs", () => {
 describe("round trip and visibility", () => {
   it("stores nodes, edges and evidence, completes, and shows them to members only once complete", async () => {
     const { w, job, lease } = await persisting();
-    await nodes(w, job, lease, [node("sym:a.ts#f"), node("sym:a.ts#g"), node("external:zod", "external", { file: undefined, evidence: [ev("a.ts")] })]);
-    await edges(w, job, lease, [edge("e1", "sym:a.ts#f", "sym:a.ts#g"), edge("e2", "sym:a.ts#f", null, "unresolved"), edge("e3", "sym:a.ts#g", "external:zod", "inferred")]);
+    await nodes(w, job, lease, [node("sym:a.ts#f"), node("sym:a.ts#g"), node("external:zod", "external", { file: undefined, evidence: [ev("a.ts")] }), node("table:users", "table", { file: undefined, evidence: [ev("a.ts")] })]);
+    await edges(w, job, lease, [edge("e1", "sym:a.ts#f", "sym:a.ts#g"), edge("e2", "sym:a.ts#f", null, "unresolved"), edge("e3", "sym:a.ts#g", "external:zod", "inferred"), edge("e4", "sym:a.ts#f", "table:users", "inferred")]);
     const snap = (await db.admin.query("select id from public.snapshots where job_id = $1", [job])).rows[0].id as string;
 
     // building: invisible to members
     expect(await asUser(UA, async (c) => (await c.query("select count(*)::int n from public.graph_nodes where snapshot_id = $1", [snap])).rows[0].n)).toBe(0);
 
-    await meta(w, job, lease, 3, 3, true);
+    await meta(w, job, lease, 4, 4, true);
     await finish(w, job, lease);
 
     const read = (u: string, t: string) => asUser(u, async (c) => (await c.query(`select count(*)::int n from public.${t} where snapshot_id = $1`, [snap])).rows[0].n as number);
-    expect(await read(UA, "graph_nodes")).toBe(3);
-    expect(await read(UA, "graph_edges")).toBe(3);
-    expect(await read(UA, "evidence")).toBe(6);
-    expect(await read(UVIEW, "graph_edges")).toBe(3);
+    expect(await read(UA, "graph_nodes")).toBe(4);
+    expect(await read(UA, "graph_edges")).toBe(4);
+    expect(await read(UA, "evidence")).toBe(8);
+    expect(await read(UVIEW, "graph_edges")).toBe(4);
     expect(await read(UB, "graph_nodes")).toBe(0);
     expect(await read(UB, "evidence")).toBe(0);
     const s = (await db.admin.query("select status, graph_status, node_count, edge_count from public.snapshots where id = $1", [snap])).rows[0];
-    expect(s).toEqual({ status: "complete", graph_status: "complete", node_count: 3, edge_count: 3 });
+    expect(s).toEqual({ status: "complete", graph_status: "complete", node_count: 4, edge_count: 4 });
   });
 
   it("members cannot write graph rows", async () => {

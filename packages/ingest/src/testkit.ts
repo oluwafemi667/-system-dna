@@ -26,7 +26,7 @@ export interface Harness {
 
 let n = 0;
 export async function startHarness(): Promise<Harness> {
-  const db = await startTestDb({ migrations: ["0001_authz_spike.sql", "0002_m3b_ingestion.sql", "0003_graph.sql", "0004_sources_and_reader.sql"] });
+  const db = await startTestDb({ migrations: ["0001_authz_spike.sql", "0002_m3b_ingestion.sql", "0003_graph.sql", "0004_sources_and_reader.sql", "0005_table_nodes.sql"] });
   await db.admin.query(`
     insert into auth.users (id, email) values ('${USER_A}', 'a@x.test'), ('${USER_B}', 'b@x.test');
     insert into public.projects (id, name, repo_id) values ('${PROJECT_A}', 'A', 1), ('${PROJECT_B}', 'B', 2);

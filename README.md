@@ -15,8 +15,8 @@ Built for Kiroween 2026.
 
 ## Honest limits
 
-- `node_modules` is never extracted, so calls into third-party packages often have no known type. They are reported as unresolved ("callee type is any"), not guessed. On this repository that is about 1,150 of 9,200 relations.
-- The Data workspace does not detect tables or queries yet, and says so rather than inferring anything.
+- `node_modules` is never extracted, so calls into third-party packages often have no known type. They are reported as unresolved ("callee type is any"), not guessed. On this repository that is 1,130 of 9,684 relations (8,529 resolved, 25 inferred).
+- Data detects only `client.from("literal").select|insert|update|upsert|delete(...)` query-builder calls. Because package types are absent the receiver is never proven to be a database client, so these relations are always **inferred**, and dynamic table names are skipped. Raw SQL, ORMs and other clients are not detected.
 - Only TypeScript and JavaScript are analyzed.
 - Untrusted repositories must not be processed until the isolation gate in `infra/isolation` has passed on Fly (see `docs/threat-model.md`).
 
@@ -31,18 +31,10 @@ SD_GEMINI_MODEL=...           # optional
 pnpm --filter @system-dna/web start
 ```
 
-Open `/a/<analysis id>/overview`. Without `SD_READER_DATABASE_URL` the app serves only the clearly labeled sample at `/sample/overview`, and the analysis API answers `503 not_configured`.
+Open `/a/<analysis id>/overview`. Set `SD_DEMO_DATA_DIR=./demo-data` instead of a database to serve the exported demo bundle (two real analyses: this repository, and a small hand-written data-access fixture). With neither set the app serves only the clearly labeled sample at `/sample/overview`, and the analysis API answers `503 not_configured`. Full instructions: `docs/DEPLOYMENT.md`. Variables: `.env.example`.
 
-### Reproduce the demo data locally
-
-The demo runs the real pipeline over this repository's own exported tree (trusted input):
-
-```bash
-rm -rf /tmp/demo-src && mkdir /tmp/demo-src && git archive HEAD | tar -x -C /tmp/demo-src
-# as an unprivileged user (embedded PostgreSQL cannot run as root):
-SD_DEMO=1 SD_DEMO_SHA=$(git rev-parse HEAD) pnpm --filter @system-dna/ingest exec vitest run src/demo-seed.test.ts
-# the reader URL is written to /tmp/demo-db.txt; start the web app with it as SD_READER_DATABASE_URL
-```
+### Reproduce the demo data
+See `docs/DEPLOYMENT.md`. The demo runs the real analyzer, persistence and read layer over this repository's own export (trusted input) after the real secret scanner. It does not use the sandboxed extractor, and must not be pointed at third-party code.
 
 ## Tests
 

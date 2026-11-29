@@ -35,6 +35,7 @@ const KIND: Record<GraphNode["kind"], EntityKind> = {
   variable: "variable",
   route: "route",
   external: "external",
+  table: "table",
 };
 
 const basename = (p: string): string => p.slice(p.lastIndexOf("/") + 1);

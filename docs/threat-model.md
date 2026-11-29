@@ -77,3 +77,23 @@ A web (user-facing), B control worker (holds credentials), C extractor and analy
 | T27 | Poison job retried forever | Same stage twice is poison, attempt cap, dead-letter copy | **tested** |
 
 Gaps: graph (nodes, edges, evidence) persistence is not built. A queued job whose message is lost is not repaired automatically. See `docs/m3b-design.md`.
+
+## Final-phase review (2026-11-27): implementation against this model
+
+| # | Threat | Control in the implementation | Status |
+|---|---|---|---|
+| T3 | Repository code execution | The analyzer reads files through a restricted TypeScript host over a copy of the tree. It never installs, builds, imports or runs repository code. Workspace packages are resolved to their in-tree source by reading `package.json` names only. | **tested** (analyzer untrusted-input tests, symlink escape test) |
+| T5 | Private code sent to the model | The assistant is reachable only through the restricted reader, so it can only see snapshots of projects flagged `public_demo`. Source in the store is already redacted. Per-project AI switch and paid-tier enforcement are **not built**. | partly in place. Do not flag a private repository `public_demo` |
+| T6 | Prompt injection through repository text | Repository text appears only inside a numbered evidence block marked as data. The question is JSON-quoted. The model has no tools. The answer is accepted only if it is JSON, cites at least one item, and every citation (also those written inline) refers to an item that was supplied. | **tested** (assistant tests with a fake model). Not run against a real model |
+| T15 | XSS, framing, content sniffing | Security headers on every response: CSP (same-origin only, `object-src none`, `base-uri none`, `frame-ancestors none`), `nosniff`, `no-referrer`, `X-Frame-Options`, HSTS, Permissions-Policy. React escaping everywhere, no raw HTML injection. | **tested** (production build serves headers, no CSP violations in the browser tests). **Residual:** `script-src` allows `'unsafe-inline'` because Next inlines bootstrap scripts. A nonce-based policy needs dynamic rendering and is not done |
+| T28 | Reader exposes private data | `sd_web_reader` has only SELECT through RLS policies for complete snapshots of `public_demo` projects, runs read-only transactions with a statement timeout | **tested** (reader tests). Not yet verified on Supabase |
+| T29 | Path or id abuse on the analysis API | Ids must be UUIDs, paths are bounded, queries are parameterized, errors never carry detail, not-found and not-visible look the same. The static bundle reader uses ids and paths only as map keys and refuses ids not in its index. | **tested** |
+| T30 | Assistant abuse (cost, flooding) | Question and body size limits, 20 s model timeout, in-process rate limit of 10 per minute per address. | partly in place. The limiter is per process and per instance, and trusts `x-forwarded-for`; a shared limiter and provider-side spend limits are required before a public launch |
+| T31 | Demo bundle leaks secrets | The bundle is built from a tree passed through the real scanner, then scanned for secret-shaped strings | **checked once**, regenerate with the same steps |
+
+New real findings during this phase:
+1. The web API initially had no security headers at all (T15 was marked designed). Added.
+2. The first demo seeding bypassed secret scanning (the test extractor port reads the tree as is) and would have published scanner-test dummy tokens inside the source text. Seeding now goes through `redact-tree.mjs`, and the claim in the docs is limited to what is true.
+3. The sidebar silently truncated lists at 500 entries, which made group counts disagree with the Overview. It now counts everything and states when it shows fewer rows.
+
+Still **not verified**: the Fly gate (T1, T2), the Supabase probe, the extractor image, any penetration test, the assistant against a real model.

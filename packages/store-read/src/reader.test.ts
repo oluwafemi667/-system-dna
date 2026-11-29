@@ -58,7 +58,7 @@ async function build(project: string, repoId: number): Promise<string> {
 }
 
 beforeAll(async () => {
-  db = await startTestDb({ migrations: ["0001_authz_spike.sql", "0002_m3b_ingestion.sql", "0003_graph.sql", "0004_sources_and_reader.sql"] });
+  db = await startTestDb({ migrations: ["0001_authz_spike.sql", "0002_m3b_ingestion.sql", "0003_graph.sql", "0004_sources_and_reader.sql", "0005_table_nodes.sql"] });
   await db.admin.query(`
     insert into auth.users (id, email) values ('${U}', 'a@x.test');
     insert into public.projects (id, name, repo_id) values ('${P}', 'P', 1), ('${Q}', 'Q', 2);
