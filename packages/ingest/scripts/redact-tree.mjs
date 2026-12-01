@@ -26,6 +26,12 @@ const walk = (d) => {
         excluded += 1;
         continue;
       }
+      // Generated demo bundles are outputs of a previous run, not source. Files over the 5 MiB database limit are skipped,
+      // as the real extractor skips them.
+      if (rel.includes("/demo-data/") || statSync(p).size > 5_242_880) {
+        excluded += 1;
+        continue;
+      }
       const buf = readFileSync(p);
       let text;
       try {

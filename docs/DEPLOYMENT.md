@@ -30,7 +30,7 @@ The bundle is an export of what the restricted reader can see. To rebuild it fro
 rm -rf /tmp/demo-src /tmp/demo-red /tmp/demo-fx && mkdir /tmp/demo-src /tmp/demo-fx
 git archive HEAD | tar -x -C /tmp/demo-src
 cp -r accuracy-lab/fixtures/data-access/. /tmp/demo-fx/
-node packages/ingest/scripts/redact-tree.mjs /tmp/demo-src /tmp/demo-red
+node packages/ingest/scripts/redact-tree.mjs /tmp/demo-src /tmp/demo-red   # skips generated demo-data and files over 5 MiB
 # 2. analyze and persist (embedded PostgreSQL, run as a NON-root user); writes the reader URL to /tmp/demo-db.txt, stays up 25 min
 SD_DEMO=1 SD_DEMO_SHA=$(git rev-parse HEAD) SD_DEMO_FX=/tmp/demo-fx pnpm --filter @system-dna/ingest exec vitest run src/demo-seed.test.ts
 # 3. in another shell, while step 2 is running

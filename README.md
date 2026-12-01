@@ -15,7 +15,7 @@ Built for Kiroween 2026.
 
 ## Honest limits
 
-- `node_modules` is never extracted, so calls into third-party packages often have no known type. They are reported as unresolved ("callee type is any"), not guessed. On this repository that is 1,130 of 9,684 relations (8,529 resolved, 25 inferred).
+- `node_modules` is never extracted, so calls into third-party packages often have no known type. They are reported as unresolved ("callee type is any"), not guessed. On this repository that is 1,147 of 9,875 relations (8,700 resolved, 28 inferred).
 - Data detects only `client.from("literal").select|insert|update|upsert|delete(...)` query-builder calls. Because package types are absent the receiver is never proven to be a database client, so these relations are always **inferred**, and dynamic table names are skipped. Raw SQL, ORMs and other clients are not detected.
 - Only TypeScript and JavaScript are analyzed.
 - Untrusted repositories must not be processed until the isolation gate in `infra/isolation` has passed on Fly (see `docs/threat-model.md`).

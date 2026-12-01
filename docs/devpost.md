@@ -18,7 +18,7 @@ SYSTEM DNA analyzes a TypeScript or JavaScript repository and builds a graph of 
 You explore it in six workspaces: Overview (provenance, completeness, tier inventory, why relations are unresolved), Explore (source with the declaration highlighted), Graph (what uses an entity and what it uses), API (routes, handlers, and how far they reach), Data (tables and who reads or writes them) and Impact (what depends on this, with the unresolved relations that make the answer a lower bound). An Inspector shows evidence for any selection. An assistant answers questions about an entity only from stored evidence, and its answer is discarded unless it cites evidence it was actually given.
 
 ## What is real in the demo
-The live demo serves two real analyses: **this repository** (288 files, 1,332 graph nodes, 9,684 relations: 8,529 resolved, 25 inferred, 1,130 unresolved, 12 detected routes) and a small hand-written **data-access fixture** that shows the Data workspace (2 tables, 3 inferred accesses). They were produced by the real analyzer and persisted through the real database layer. The demo is read-only: there is no public "analyze my repository" screen yet, because untrusted code must not be processed until the isolation gate has been run.
+The live demo serves two real analyses: **this repository** (297 files, 1,368 graph nodes, 9,875 relations: 8,700 resolved, 28 inferred, 1,147 unresolved, 12 detected routes) and a small hand-written **data-access fixture** that shows the Data workspace (2 tables, 3 inferred accesses). They were produced by the real analyzer and persisted through the real database layer. The demo is read-only: there is no public "analyze my repository" screen yet, because untrusted code must not be processed until the isolation gate has been run.
 
 ## How we built it
 ```
@@ -36,7 +36,7 @@ Highlights:
 - About 760 automated tests: analyzer, 124 real-PostgreSQL tests, web unit and API tests, Playwright end-to-end, axe accessibility audits, visual baselines.
 
 ## Challenges
-Honesty is expensive. Without `node_modules` the types of third-party packages are unknown, so 1,130 calls in our own repository are unresolved ("callee type is any"). We show them with the reason instead of guessing. Cross-package calls inside a monorepo initially looked external; resolving workspace packages to their in-tree source fixed that without executing anything. Our first demo seeding bypassed secret scanning and would have published scanner-test dummy tokens in source text; we found it in review and rebuilt the seeding path through the real scanner.
+Honesty is expensive. Without `node_modules` the types of third-party packages are unknown, so 1,147 relations in our own repository are unresolved ("callee type is any"). We show them with the reason instead of guessing. Cross-package calls inside a monorepo initially looked external; resolving workspace packages to their in-tree source fixed that without executing anything. Our first demo seeding bypassed secret scanning and would have published scanner-test dummy tokens in source text; we found it in review and rebuilt the seeding path through the real scanner.
 
 ## Accomplishments
 A graph where a reviewer can click any relation and see the lines behind it, an Impact view that admits its own blind spots, and an assistant that cannot show an uncited answer.
