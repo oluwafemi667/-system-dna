@@ -20,7 +20,8 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useCallback, useMemo, useRef, useState, type KeyboardEvent, type PointerEvent, type ReactNode } from "react";
 import { Wordmark } from "../app/wordmark";
-import { ShellProvider, snapshotFor, useHydrated, usePrefs, useProjects, useShell } from "./context";
+import { useSnapshot } from "./analysis";
+import { ShellProvider, useHydrated, usePrefs, useProjects, useShell } from "./context";
 import { entitiesOf, searchEntities } from "./entities";
 import { InspectorContent } from "./inspector";
 import { parsePath, WORKSPACES, workspaceHref, type Scope } from "./nav";
@@ -28,7 +29,7 @@ import { SIDEBAR_DEFAULT, SIDEBAR_MAX, SIDEBAR_MIN, clampSidebarWidth } from "./
 import { SidebarContent } from "./sidebar";
 import { SHORTCUT_HELP } from "./shortcuts";
 
-const scopeOptionKey = (s: Scope): string => (s.kind === "sample" ? "sample" : s.id);
+const scopeOptionKey = (s: Scope): string => (s.kind === "sample" ? "sample" : s.kind === "analysis" ? `a:${s.id}` : s.id);
 
 function Resizer({ width, onChange }: { width: number; onChange: (px: number) => void }) {
   const [drag, setDrag] = useState<{ startX: number; startW: number } | null>(null);
@@ -140,7 +141,7 @@ function Inner({ scope, children }: { scope: Scope; children: ReactNode }) {
   const shell = useShell();
   const routeScope = route.page === "workspace" ? route.scope : null;
   const workspace = route.page === "workspace" ? route.workspace : "overview";
-  const snapshot = snapshotFor(routeScope);
+  const snapshot = useSnapshot(routeScope);
   const [liveWidth, setLiveWidth] = useState<number | null>(null);
   const width = liveWidth ?? prefs.sidebarWidth;
   const commitTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -157,17 +158,17 @@ function Inner({ scope, children }: { scope: Scope; children: ReactNode }) {
   );
 
   const project = routeScope?.kind === "project" ? projects.find((p) => p.id === routeScope.id) : undefined;
-  const scopeLabel = routeScope?.kind === "sample" ? "Sample data" : project ? `${project.owner}/${project.name}` : routeScope?.kind === "project" ? routeScope.id : null;
+  const scopeLabel = routeScope?.kind === "sample" ? "Sample data" : routeScope?.kind === "analysis" ? (snapshot.kind === "analysis" ? snapshot.label : "Analysis") : project ? `${project.owner}/${project.name}` : routeScope?.kind === "project" ? routeScope.id : null;
   const wsLabel = WORKSPACES.find((w) => w.id === workspace)?.label ?? "";
 
   const crumbs = [
     { label: "Projects", href: "/projects" },
-    ...(scopeLabel ? [{ label: scopeLabel, mono: routeScope?.kind === "project" }] : []),
+    ...(scopeLabel ? [{ label: scopeLabel, mono: routeScope?.kind === "project" || routeScope?.kind === "analysis" }] : []),
     ...(route.page === "workspace" ? [{ label: wsLabel }] : []),
   ];
   const trail = route.page === "projects" ? [{ label: "Projects" }] : route.page === "settings" ? [{ label: "Settings" }] : crumbs;
 
-  const switcherOptions = [{ value: "sample", label: "Sample data" }, ...projects.map((p) => ({ value: p.id, label: `${p.owner}/${p.name}` }))];
+  const switcherOptions = [{ value: "sample", label: "Sample data" }, ...(routeScope?.kind === "analysis" ? [{ value: `a:${routeScope.id}`, label: snapshot.kind === "analysis" ? snapshot.label : "Analysis" }] : []), ...projects.map((p) => ({ value: p.id, label: `${p.owner}/${p.name}` }))];
   const switcherValue = routeScope ? scopeOptionKey(routeScope) : undefined;
 
   const palette = useMemo<PaletteGroup[]>(() => {
@@ -192,10 +193,10 @@ function Inner({ scope, children }: { scope: Scope; children: ReactNode }) {
     if (projects.length) {
       groups.push({ heading: "Your projects", items: projects.map((p) => ({ id: `p-${p.id}`, label: `${p.owner}/${p.name}`, icon: "Folder" as const, onSelect: go(workspaceHref({ kind: "project", id: p.id }, workspace)) })) });
     }
-    if (routeScope?.kind === "sample") {
+    if (routeScope?.kind === "sample" || snapshot.kind === "analysis") {
       const hits = searchEntities(entitiesOf(snapshot), "", 200);
       groups.push({
-        heading: "Sample entities",
+        heading: snapshot.kind === "analysis" ? "Entities" : "Sample entities",
         items: hits.map((e) => ({
           id: e.id,
           label: e.name,
@@ -212,7 +213,7 @@ function Inner({ scope, children }: { scope: Scope; children: ReactNode }) {
   }, [router, scope, projects, workspace, routeScope, snapshot, shell, route.page]);
 
   const closeAfterPick = (): void => shell.setMobileSidebar(false);
-  const counts = snapshot.kind === "sample" ? `${snapshot.entities.length} entities, ${snapshot.edges.length} relations` : null;
+  const counts = snapshot.kind === "sample" || snapshot.kind === "analysis" ? `${snapshot.entities.length} entities, ${snapshot.edges.length} relations` : null;
 
   return (
     <div data-density={prefs.density} className="flex h-dvh flex-col bg-bg-0 text-text-1">
@@ -223,7 +224,7 @@ function Inner({ scope, children }: { scope: Scope; children: ReactNode }) {
         <div className="hidden w-48 shrink-0 sm:block">
           <Select
             value={hydrated ? switcherValue : undefined}
-            onValueChange={(v) => router.push(workspaceHref(v === "sample" ? { kind: "sample" } : { kind: "project", id: v }, workspace))}
+            onValueChange={(v) => router.push(workspaceHref(v === "sample" ? { kind: "sample" } : v.startsWith("a:") ? { kind: "analysis", id: v.slice(2) } : { kind: "project", id: v }, workspace))}
             options={switcherOptions}
             placeholder="Choose a project"
             id="project-switcher"
@@ -234,7 +235,7 @@ function Inner({ scope, children }: { scope: Scope; children: ReactNode }) {
           <Breadcrumb items={trail} renderLink={(c, text) => <Link href={c.href ?? "/"} className="min-w-0 rounded-chip text-text-2 hover:text-text-1">{text}</Link>} />
         </div>
         <div className="ml-auto flex items-center gap-2">
-          {routeScope?.kind === "sample" ? <Badge tone="warn">Sample data</Badge> : routeScope ? <Badge tone="neutral">Not analyzed</Badge> : null}
+          {routeScope?.kind === "sample" ? <Badge tone="warn">Sample data</Badge> : snapshot.kind === "analysis" ? <Badge tone={snapshot.graphStatus === "partial" ? "warn" : "ok"}>{snapshot.graphStatus === "partial" ? "Partial analysis" : "Analyzed"}</Badge> : routeScope?.kind === "analysis" ? <Badge tone="neutral">{snapshot.kind === "loading" ? "Loading" : "Unavailable"}</Badge> : routeScope ? <Badge tone="neutral">Not analyzed</Badge> : null}
           <Button size="sm" icon="Search" onClick={() => shell.setPaletteOpen(true)}>
             <span className="sr-only sm:not-sr-only">Search</span>
             <span className="hidden sm:inline">

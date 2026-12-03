@@ -1,0 +1,40 @@
+{
+  "complete": [
+    "imports",
+    "calls",
+    "extends",
+    "handles"
+  ],
+  "nodes": [
+    "sym:src/g.ts#identity",
+    "sym:src/g.ts#Box",
+    "sym:src/g.ts#Box.get",
+    "sym:src/use.ts#use"
+  ],
+  "edges": [
+    {
+      "src": "file:src/use.ts",
+      "relation": "imports",
+      "dst": "file:src/g.ts",
+      "resolution": "resolved"
+    },
+    {
+      "src": "sym:src/use.ts#use",
+      "relation": "calls",
+      "dst": "sym:src/g.ts#identity",
+      "resolution": "resolved"
+    },
+    {
+      "src": "sym:src/use.ts#use",
+      "relation": "calls",
+      "dst": "sym:src/g.ts#Box",
+      "resolution": "resolved"
+    },
+    {
+      "src": "sym:src/use.ts#use",
+      "relation": "calls",
+      "dst": "sym:src/g.ts#Box.get",
+      "resolution": "resolved"
+    }
+  ]
+}

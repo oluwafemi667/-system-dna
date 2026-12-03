@@ -83,3 +83,49 @@ export function tierSplit(edges: readonly Pick<Edge, "resolution">[]): TierSplit
   for (const e of edges) split[e.resolution] += 1;
   return split;
 }
+
+/**
+ * Node model (additive, M3b). Every node carries evidence, like every edge.
+ * Ids are stable strings derived from content location, never random:
+ *   file:<path>   sym:<path>#<qualifiedName>   route:<urlPath>   external:<package>
+ */
+export const NODE_KINDS = [
+  "file",
+  "function",
+  "class",
+  "interface",
+  "type",
+  "variable",
+  "enum",
+  "method",
+  "route",
+  "external",
+  "table",
+] as const;
+export type NodeKind = (typeof NODE_KINDS)[number];
+
+export const NodeSchema = z
+  .object({
+    id: z.string().min(1),
+    kind: z.enum(NODE_KINDS),
+    name: z.string().min(1),
+    qualifiedName: z.string().min(1),
+    /** Absent only for `external` and `table` nodes, which live outside the analyzed source files. */
+    file: z.string().min(1).optional(),
+    startLine: z.number().int().min(1).optional(),
+    endLine: z.number().int().min(1).optional(),
+    exported: z.boolean().optional(),
+    /** Small, non-sensitive facts such as `{ entry: "page" }`. Never source text. */
+    attrs: z.record(z.string(), z.union([z.string(), z.number(), z.boolean()])).optional(),
+    evidence: z.array(EvidenceSchema).min(1, "a node requires at least one evidence entry"),
+  })
+  .superRefine((n, ctx) => {
+    if (n.kind !== "external" && n.kind !== "table" && !n.file) {
+      ctx.addIssue({ code: "custom", message: "only external and table nodes may omit file", path: ["file"] });
+    }
+    if (n.startLine !== undefined && n.endLine !== undefined && n.endLine < n.startLine) {
+      ctx.addIssue({ code: "custom", message: "endLine must be >= startLine", path: ["endLine"] });
+    }
+  });
+export type GraphNode = z.infer<typeof NodeSchema>;
+export { impactOf, type Affected, type ImpactOptions, type ImpactResult } from "./impact.js";

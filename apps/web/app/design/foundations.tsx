@@ -46,12 +46,12 @@ export function Foundations() {
 
       <Group id="graph-palette" title="Graph palette" note="Node types are told apart by shape and color together, never color alone.">
         <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
-          {(Object.keys(graphPalette) as NodeKind[]).map((k) => (
+          {(["module", "function", "service", "route", "table", "external", "type", "variable"] as NodeKind[]).map((k) => (
             <div key={k} className="flex items-center gap-3 rounded-panel border border-line-1 bg-bg-1 px-3 py-2">
               <NodeGlyph kind={k} size={16} />
               <div className="flex flex-col font-mono text-caption">
                 <span className="text-text-1">{k}</span>
-                <span className="text-text-3">{graphPalette[k]}</span>
+                <span className="text-text-3">{k in graphPalette ? graphPalette[k as keyof typeof graphPalette] : "shares the module color"}</span>
               </div>
             </div>
           ))}

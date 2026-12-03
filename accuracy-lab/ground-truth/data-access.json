@@ -1,0 +1,19 @@
+{
+  "complete": ["reads", "writes"],
+  "nodes": [
+    "file:src/repo.ts",
+    "sym:src/repo.ts#listUsers",
+    "sym:src/repo.ts#addPost",
+    "sym:src/repo.ts#removePost",
+    "sym:src/repo.ts#dynamicTable",
+    "sym:src/repo.ts#notADatabase",
+    "sym:src/repo.ts#unrelated",
+    "table:users",
+    "table:posts"
+  ],
+  "edges": [
+    { "src": "sym:src/repo.ts#listUsers", "relation": "reads", "dst": "table:users", "resolution": "inferred" },
+    { "src": "sym:src/repo.ts#addPost", "relation": "writes", "dst": "table:posts", "resolution": "inferred" },
+    { "src": "sym:src/repo.ts#removePost", "relation": "writes", "dst": "table:posts", "resolution": "inferred" }
+  ]
+}

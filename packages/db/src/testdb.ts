@@ -17,6 +17,8 @@ export interface TestDb {
   adminUrl: string;
   /** Connection string for the restricted worker login role. */
   workerUrl: string;
+  /** Connection string for the restricted read-only web role (exists once migration 0004 is applied). */
+  readerUrl: string;
   admin: pg.Client;
   stop(): Promise<void>;
 }
@@ -64,10 +66,14 @@ export async function startTestDb(opts: { migrations?: string[] } = {}): Promise
   const hasWorker = await admin.query("select 1 from pg_roles where rolname = 'sd_worker'");
   if (hasWorker.rowCount) await admin.query(`alter role sd_worker with password 'worker-pw'`);
 
+  const hasReader = await admin.query("select 1 from pg_roles where rolname = 'sd_web_reader'");
+  if (hasReader.rowCount) await admin.query(`alter role sd_web_reader with password 'reader-pw'`);
+
   return {
     port,
     adminUrl,
     workerUrl: `postgres://sd_worker:worker-pw@127.0.0.1:${port}/sd`,
+    readerUrl: `postgres://sd_web_reader:reader-pw@127.0.0.1:${port}/sd`,
     admin,
     async stop() {
       await admin.end().catch(() => {});

@@ -1,0 +1,53 @@
+{
+  "complete": [
+    "imports",
+    "calls",
+    "extends",
+    "handles"
+  ],
+  "nodes": [
+    "sym:src/lazy.ts#lazy",
+    "sym:src/main.ts#main",
+    "sym:src/main.ts#anything"
+  ],
+  "edges": [
+    {
+      "src": "file:src/main.ts",
+      "relation": "imports",
+      "dst": "file:src/lazy.ts",
+      "resolution": "inferred"
+    },
+    {
+      "src": "file:src/main.ts",
+      "relation": "imports",
+      "dst": null,
+      "resolution": "unresolved"
+    },
+    {
+      "src": "sym:src/main.ts#main",
+      "relation": "calls",
+      "dst": null,
+      "resolution": "unresolved"
+    },
+    {
+      "src": "sym:src/main.ts#main",
+      "relation": "calls",
+      "dst": "sym:src/lazy.ts#lazy",
+      "resolution": "resolved"
+    }
+  ],
+  "absent": [
+    {
+      "src": "file:src/main.ts",
+      "relation": "imports",
+      "dst": "file:src/lazy.ts",
+      "resolution": "resolved"
+    },
+    {
+      "src": "sym:src/main.ts#main",
+      "relation": "calls",
+      "dst": "sym:src/main.ts#anything",
+      "resolution": "resolved"
+    }
+  ]
+}

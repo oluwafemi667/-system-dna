@@ -1,0 +1,68 @@
+{
+  "complete": [
+    "imports",
+    "calls",
+    "extends",
+    "handles"
+  ],
+  "nodes": [
+    "sym:src/animal.ts#Animal",
+    "sym:src/animal.ts#Dog",
+    "sym:src/animal.ts#Dog.fetch",
+    "sym:src/animal.ts#Speaker",
+    "sym:src/animal.ts#Cat",
+    "sym:src/animal.ts#Cat.speak",
+    "sym:src/animal.ts#Animal.speak",
+    "sym:src/animal.ts#talk"
+  ],
+  "edges": [
+    {
+      "src": "sym:src/animal.ts#Dog",
+      "relation": "extends",
+      "dst": "sym:src/animal.ts#Animal",
+      "resolution": "resolved"
+    },
+    {
+      "src": "sym:src/animal.ts#Cat",
+      "relation": "extends",
+      "dst": "sym:src/animal.ts#Speaker",
+      "resolution": "resolved"
+    },
+    {
+      "src": "sym:src/animal.ts#Dog.fetch",
+      "relation": "calls",
+      "dst": "sym:src/animal.ts#Animal.speak",
+      "resolution": "resolved"
+    },
+    {
+      "src": "sym:src/animal.ts#talk",
+      "relation": "calls",
+      "dst": "sym:src/animal.ts#Speaker",
+      "resolution": "resolved"
+    },
+    {
+      "src": "sym:src/animal.ts#talk",
+      "relation": "calls",
+      "dst": "sym:src/animal.ts#Cat.speak",
+      "resolution": "inferred"
+    },
+    {
+      "src": "sym:src/animal.ts#talk",
+      "relation": "references",
+      "dst": "sym:src/animal.ts#Speaker",
+      "resolution": "resolved"
+    }
+  ],
+  "absent": [
+    {
+      "src": "sym:src/animal.ts#Dog.fetch",
+      "relation": "calls",
+      "dst": "sym:src/animal.ts#Cat.speak"
+    },
+    {
+      "src": "sym:src/animal.ts#talk",
+      "relation": "calls",
+      "dst": "sym:src/animal.ts#Animal.speak"
+    }
+  ]
+}

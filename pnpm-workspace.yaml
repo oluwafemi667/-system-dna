@@ -7,3 +7,7 @@ packages:
 # (it links the PostgreSQL binaries). Everything else stays blocked.
 allowBuilds:
   "@embedded-postgres/linux-x64": true
+
+# GHSA-ghv9-86vm-4v8m: cross-spawn 7.0.x (command injection on Windows). Pulled in only through eslint.
+overrides:
+  "cross-spawn@>=7.0.0 <7.1.0": ">=7.1.2"

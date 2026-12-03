@@ -3,6 +3,11 @@
 import { Button, CodeBlock, EmptyState, EntityChip, Icon, KeyValueList, PathLabel, SourceRef, TierBadge, type NodeKind } from "@system-dna/ui";
 import { entitiesOf, relationsOf, type Entity, type Snapshot } from "./entities";
 import { useShell } from "./context";
+import { useSource } from "./analysis";
+import { AskPanel } from "./ask";
+import { workspaceHref } from "./nav";
+import { useRouter } from "next/navigation";
+import { useState } from "react";
 
 function Chip({ e, selected }: { e: Entity; selected?: boolean }) {
   return e.kind === "file" ? (
@@ -18,7 +23,22 @@ function Chip({ e, selected }: { e: Entity; selected?: boolean }) {
 /** The one selection view shared by every workspace: identity, relations with their evidence, source. */
 export function InspectorContent({ snapshot }: { snapshot: Snapshot }) {
   const { selectedId, select } = useShell();
+  const router = useRouter();
+  const [asking, setAsking] = useState<string | null>(null);
   const entity = entitiesOf(snapshot).find((e) => e.id === selectedId);
+  const analysisId = snapshot.kind === "analysis" ? snapshot.id : null;
+  const hasSource = snapshot.kind === "analysis" ? Boolean(entity && snapshot.files.find((f) => f.path === entity.path)?.hasSource) : false;
+  const remote = useSource(analysisId, hasSource && entity ? entity.path : null);
+
+  if (snapshot.kind === "loading" || snapshot.kind === "unavailable") {
+    return (
+      <div className="p-3" role="status">
+        <EmptyState headingLevel={2} icon="CircleDashed" title={snapshot.kind === "loading" ? "Loading" : "Unavailable"}>
+          {snapshot.kind === "loading" ? "Reading the stored graph." : snapshot.reason}
+        </EmptyState>
+      </div>
+    );
+  }
 
   if (snapshot.kind === "none") {
     return (
@@ -40,7 +60,7 @@ export function InspectorContent({ snapshot }: { snapshot: Snapshot }) {
   }
 
   const relations = relationsOf(snapshot, entity.id);
-  const text = snapshot.source[entity.path];
+  const text = snapshot.kind === "sample" ? snapshot.source[entity.path] : remote?.status === "ready" ? remote.content : undefined;
   return (
     <div className="flex flex-col gap-4 p-3">
       <section aria-label="Identity" className="flex flex-col gap-2">
@@ -88,26 +108,40 @@ export function InspectorContent({ snapshot }: { snapshot: Snapshot }) {
         {text ? (
           <CodeBlock label={`Source of ${entity.path}`} code={text} {...(entity.line === undefined ? {} : { highlightLine: entity.line })} />
         ) : (
-          <p className="text-meta text-text-2">The sample does not include the text of this file.</p>
+          <p className="text-meta text-text-2">
+            {snapshot.kind === "sample"
+              ? "The sample does not include the text of this file."
+              : !hasSource
+                ? entity.kind === "external"
+                  ? "External packages are not part of the analyzed source."
+                  : "No source text is stored for this entity (file excluded, too large, or redacted)."
+                : remote?.status === "loading" || remote === null
+                  ? "Loading source."
+                  : "The source could not be loaded."}
+          </p>
         )}
       </section>
 
       <section aria-label="Actions" className="flex flex-col gap-2">
         <div className="flex flex-wrap gap-2">
-          <Button size="sm" icon="Target" disabled aria-describedby="why-impact">
+          <Button
+            size="sm"
+            icon="Target"
+            disabled={snapshot.kind !== "analysis" || entity.kind === "external"}
+            onClick={() => snapshot.kind === "analysis" && router.push(workspaceHref({ kind: "analysis", id: snapshot.id }, "impact"))}
+          >
             Show impact
           </Button>
-          <Button size="sm" icon="Info" disabled aria-describedby="why-ask">
+          <Button size="sm" icon="Info" disabled={snapshot.kind !== "analysis"} aria-pressed={asking === entity.id} onClick={() => setAsking(asking === entity.id ? null : entity.id)}>
             Ask about this
           </Button>
         </div>
-        <p id="why-impact" className="text-meta text-text-3">
-          Show impact: impact analysis is not built yet.
-        </p>
-        <p id="why-ask" className="text-meta text-text-3">
-          Ask about this: AI explanations are not part of this release.
-        </p>
+        {snapshot.kind !== "analysis" ? (
+          <p className="text-meta text-text-3">Show impact: impact analysis needs a real analysis. The sample is a hand-written fixture.</p>
+        ) : null}
+        {snapshot.kind !== "analysis" ? <p className="text-meta text-text-3">Ask about this: the assistant answers only for real analyses.</p> : null}
       </section>
+      {snapshot.kind === "analysis" && asking === entity.id ? <AskPanel key={entity.id} analysisId={snapshot.id} entity={entity} /> : null}
     </div>
   );
 }

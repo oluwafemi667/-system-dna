@@ -1,0 +1,41 @@
+{
+  "complete": [
+    "imports",
+    "calls",
+    "extends",
+    "handles"
+  ],
+  "nodes": [
+    "sym:app/api/users/route.ts#GET",
+    "sym:app/page.tsx#Home",
+    "route:/api/users",
+    "route:/",
+    "sym:lib/db.ts#listUsers"
+  ],
+  "edges": [
+    {
+      "src": "file:app/api/users/route.ts",
+      "relation": "imports",
+      "dst": "file:lib/db.ts",
+      "resolution": "resolved"
+    },
+    {
+      "src": "sym:app/api/users/route.ts#GET",
+      "relation": "calls",
+      "dst": "sym:lib/db.ts#listUsers",
+      "resolution": "resolved"
+    },
+    {
+      "src": "sym:app/api/users/route.ts#GET",
+      "relation": "handles",
+      "dst": "route:/api/users",
+      "resolution": "resolved"
+    },
+    {
+      "src": "sym:app/page.tsx#Home",
+      "relation": "handles",
+      "dst": "route:/",
+      "resolution": "resolved"
+    }
+  ]
+}

@@ -1,0 +1,47 @@
+{
+  "complete": [
+    "imports",
+    "calls",
+    "extends",
+    "handles"
+  ],
+  "nodes": [
+    "sym:src/types.ts#Id",
+    "sym:src/types.ts#Color",
+    "sym:src/util.ts#f",
+    "sym:src/merge.ts#Box",
+    "sym:src/main.ts#main"
+  ],
+  "edges": [
+    {
+      "src": "file:src/main.ts",
+      "relation": "imports",
+      "dst": "file:src/types.ts",
+      "resolution": "resolved"
+    },
+    {
+      "src": "file:src/main.ts",
+      "relation": "imports",
+      "dst": "file:src/util.ts",
+      "resolution": "resolved"
+    },
+    {
+      "src": "sym:src/main.ts#main",
+      "relation": "calls",
+      "dst": "sym:src/util.ts#f",
+      "resolution": "resolved"
+    },
+    {
+      "src": "sym:src/main.ts#main",
+      "relation": "references",
+      "dst": "sym:src/types.ts#Id",
+      "resolution": "resolved"
+    },
+    {
+      "src": "sym:src/main.ts#main",
+      "relation": "references",
+      "dst": "sym:src/types.ts#Color",
+      "resolution": "resolved"
+    }
+  ]
+}

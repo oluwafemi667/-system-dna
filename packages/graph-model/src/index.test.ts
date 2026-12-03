@@ -1,6 +1,6 @@
 import fc from "fast-check";
 import { describe, expect, it } from "vitest";
-import { EdgeSchema, RESOLUTIONS, tierSplit, weakestTier, type Resolution } from "./index.js";
+import { EdgeSchema, NODE_KINDS, NodeSchema, RESOLUTIONS, tierSplit, weakestTier, type Resolution } from "./index.js";
 
 const evidence = {
   file: "src/a.ts",
@@ -97,3 +97,32 @@ describe("tierSplit", () => {
 function tier() {
   return fc.constantFrom<Resolution>(...RESOLUTIONS);
 }
+
+describe("NodeSchema evidence invariants", () => {
+  const node = { id: "sym:src/a.ts#f", kind: "function", name: "f", qualifiedName: "f", file: "src/a.ts", startLine: 1, endLine: 2, evidence: [evidence] };
+  it("accepts a node with evidence", () => {
+    expect(NodeSchema.safeParse(node).success).toBe(true);
+  });
+  it("rejects a node with no evidence", () => {
+    expect(NodeSchema.safeParse({ ...node, evidence: [] }).success).toBe(false);
+  });
+  it("rejects a non-external node without a file, accepts an external one", () => {
+    const noFile: Record<string, unknown> = { ...node };
+    delete noFile["file"];
+    expect(NodeSchema.safeParse(noFile).success).toBe(false);
+    expect(NodeSchema.safeParse({ ...noFile, id: "external:react", kind: "external", name: "react", qualifiedName: "react" }).success).toBe(true);
+  });
+  it("accepts a table node without a file, but a function without a file is still rejected", () => {
+    const noFile: Record<string, unknown> = { ...node };
+    delete noFile["file"];
+    expect(NodeSchema.safeParse({ ...noFile, id: "table:users", kind: "table", name: "users", qualifiedName: "users" }).success).toBe(true);
+    expect(NodeSchema.safeParse({ ...noFile, id: "sym:a.ts#f", kind: "function", name: "f", qualifiedName: "f" }).success).toBe(false);
+  });
+  it("rejects an unknown kind and an inverted range", () => {
+    expect(NodeSchema.safeParse({ ...node, kind: "view" }).success).toBe(false);
+    expect(NodeSchema.safeParse({ ...node, startLine: 5, endLine: 2 }).success).toBe(false);
+  });
+  it("lists every kind once", () => {
+    expect(new Set(NODE_KINDS).size).toBe(NODE_KINDS.length);
+  });
+});

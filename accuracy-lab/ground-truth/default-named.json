@@ -1,0 +1,33 @@
+{
+  "complete": [
+    "imports",
+    "calls",
+    "extends",
+    "handles"
+  ],
+  "nodes": [
+    "sym:src/lib.ts#make",
+    "sym:src/lib.ts#named",
+    "sym:src/use.ts#use"
+  ],
+  "edges": [
+    {
+      "src": "file:src/use.ts",
+      "relation": "imports",
+      "dst": "file:src/lib.ts",
+      "resolution": "resolved"
+    },
+    {
+      "src": "sym:src/use.ts#use",
+      "relation": "calls",
+      "dst": "sym:src/lib.ts#make",
+      "resolution": "resolved"
+    },
+    {
+      "src": "sym:src/use.ts#use",
+      "relation": "calls",
+      "dst": "sym:src/lib.ts#named",
+      "resolution": "resolved"
+    }
+  ]
+}

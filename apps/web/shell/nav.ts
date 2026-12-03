@@ -20,10 +20,10 @@ export function workspaceByKey(key: string): (typeof WORKSPACES)[number] | undef
 }
 
 /** Where the workbench is looking: a project the user registered, or the labeled sample data. */
-export type Scope = { kind: "project"; id: string } | { kind: "sample" };
+export type Scope = { kind: "project"; id: string } | { kind: "sample" } | { kind: "analysis"; id: string };
 
 export function workspaceHref(scope: Scope, workspace: WorkspaceId, search?: Record<string, string>): string {
-  const base = scope.kind === "sample" ? `/sample/${workspace}` : `/p/${encodeURIComponent(scope.id)}/${workspace}`;
+  const base = scope.kind === "sample" ? `/sample/${workspace}` : scope.kind === "analysis" ? `/a/${encodeURIComponent(scope.id)}/${workspace}` : `/p/${encodeURIComponent(scope.id)}/${workspace}`;
   const q = search && Object.keys(search).length ? `?${new URLSearchParams(search).toString()}` : "";
   return base + q;
 }
@@ -40,6 +40,15 @@ export function parsePath(pathname: string): Route {
   if (parts[0] === "settings" && parts.length === 1) return { page: "settings" };
   if (parts[0] === "sample" && parts.length === 2 && isWorkspaceId(parts[1] ?? "")) {
     return { page: "workspace", scope: { kind: "sample" }, workspace: parts[1] as WorkspaceId };
+  }
+  if (parts[0] === "a" && parts.length === 3 && isWorkspaceId(parts[2] ?? "")) {
+    let id: string;
+    try {
+      id = decodeURIComponent(parts[1] ?? "");
+    } catch {
+      return { page: "other" };
+    }
+    return { page: "workspace", scope: { kind: "analysis", id }, workspace: parts[2] as WorkspaceId };
   }
   if (parts[0] === "p" && parts.length === 3 && isWorkspaceId(parts[2] ?? "")) {
     let id: string;

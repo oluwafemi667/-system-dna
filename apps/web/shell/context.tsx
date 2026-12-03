@@ -94,7 +94,7 @@ export function ShellProvider({ scope, children }: { scope: Scope | null; childr
   const { projects } = useProjects();
 
   // A selection belongs to one snapshot. Changing project or sample clears it.
-  const scopeKey = scope ? (scope.kind === "sample" ? "sample" : `p:${scope.id}`) : "";
+  const scopeKey = scope ? (scope.kind === "sample" ? "sample" : scope.kind === "analysis" ? `a:${scope.id}` : `p:${scope.id}`) : "";
   const lastScopeKey = useRef(scopeKey);
   useEffect(() => {
     if (lastScopeKey.current !== scopeKey) {

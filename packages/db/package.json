@@ -19,5 +19,11 @@
     "pg": "8.23.1",
     "pg-boss": "12.38.2",
     "vitest": "5.1.1"
+  },
+  "exports": {
+    "./testdb": {
+      "types": "./src/testdb.ts",
+      "default": "./src/testdb.ts"
+    }
   }
 }

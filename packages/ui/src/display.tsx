@@ -97,8 +97,8 @@ export function TierBadge({ tier, compact }: { tier: Tier; compact?: boolean }) 
   );
 }
 
-export type NodeKind = "module" | "function" | "service" | "route" | "table" | "external";
-const kindLabel: Record<NodeKind, string> = { module: "Module", function: "Function", service: "Class or service", route: "API route", table: "Table", external: "External dependency" };
+export type NodeKind = "module" | "function" | "service" | "route" | "table" | "external" | "type" | "variable";
+const kindLabel: Record<NodeKind, string> = { module: "Module", function: "Function", service: "Class or service", route: "API route", table: "Table", external: "External dependency", type: "Type, interface or enum", variable: "Variable" };
 
 // Static class names, so Tailwind can see them at build time.
 const nodeClass: Record<NodeKind, string> = {
@@ -108,6 +108,8 @@ const nodeClass: Record<NodeKind, string> = {
   route: "text-node-route",
   table: "text-node-table",
   external: "text-node-external",
+  type: "text-node-module",
+  variable: "text-node-module",
 };
 
 /** Graph node glyphs: shape and color together, never color alone (design strategy section 2). */
@@ -117,6 +119,10 @@ export function NodeGlyph({ kind, size = 12 }: { kind: NodeKind; size?: 12 | 14 
     <svg width={size} height={size} viewBox="0 0 12 12" role="img" aria-label={kindLabel[kind]} className={c}>
       {kind === "module" ? (
         <rect x="1.5" y="1.5" width="9" height="9" rx="2" fill="currentColor" />
+      ) : kind === "type" ? (
+        <rect x="1.75" y="1.75" width="8.5" height="8.5" rx="2" fill="none" stroke="currentColor" strokeWidth="1.5" />
+      ) : kind === "variable" ? (
+        <rect x="3" y="3" width="6" height="6" fill="currentColor" />
       ) : kind === "function" ? (
         <circle cx="6" cy="6" r="4.5" fill="currentColor" />
       ) : kind === "service" ? (

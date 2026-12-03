@@ -6,6 +6,8 @@ import { CodeBlock } from "@system-dna/ui";
 import { entitiesOf, relationsOf, type Snapshot } from "./entities";
 import { useHydrated, useProjects, useShell } from "./context";
 import { WORKSPACES, type Scope, type WorkspaceId } from "./nav";
+import { AnalysisBody } from "./analysis-workspaces";
+import { useSnapshot } from "./analysis";
 import { SAMPLE_NOTICE } from "./sample-fixture";
 
 const PIPELINE: Stage[] = ["Fetch", "Extract", "Analyze", "Resolve", "Index"].map((name) => ({ name, status: "idle", detail: "Not started" }));
@@ -121,6 +123,24 @@ function SampleBody({ snapshot, workspace }: { snapshot: Snapshot; workspace: Wo
 export function WorkspaceView({ scope, workspace, snapshot }: { scope: Scope; workspace: WorkspaceId; snapshot: Snapshot }) {
   const hydrated = useHydrated();
   const { projects } = useProjects();
+  const live = useSnapshot(scope.kind === "analysis" ? scope : null);
+
+  if (scope.kind === "analysis") {
+    return (
+      <div className="flex max-w-4xl flex-col gap-4 p-4">
+        <Header workspace={workspace} />
+        {live.kind === "analysis" ? (
+          <AnalysisBody snapshot={live} workspace={workspace} />
+        ) : live.kind === "unavailable" ? (
+          <EmptyState headingLevel={2} icon="CircleAlert" title="This analysis cannot be shown">
+            {live.reason}
+          </EmptyState>
+        ) : (
+          <p role="status" className="text-ui text-text-2">Loading the analysis.</p>
+        )}
+      </div>
+    );
+  }
 
   if (scope.kind === "project") {
     if (!hydrated) {

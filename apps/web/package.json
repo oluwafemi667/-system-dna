@@ -16,11 +16,12 @@
     "@fontsource-variable/hanken-grotesk": "5.3.0",
     "@fontsource-variable/jetbrains-mono": "5.3.0",
     "@system-dna/design-tokens": "workspace:*",
+    "@system-dna/graph-model": "workspace:*",
+    "@system-dna/store-read": "workspace:*",
     "@system-dna/ui": "workspace:*",
     "next": "16.4.6",
     "react": "19.3.1",
     "react-dom": "19.3.1",
-    "@system-dna/graph-model": "workspace:*",
     "zod": "4.6.7"
   },
   "devDependencies": {

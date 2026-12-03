@@ -303,13 +303,14 @@ describe("data display", () => {
 
   it("NodeGlyph has a distinct accessible name and shape per kind", () => {
     const shapes = new Set<string>();
-    for (const kind of ["module", "function", "service", "route", "table", "external"] as const) {
+    const kinds = ["module", "function", "service", "route", "table", "external", "type", "variable"] as const;
+    for (const kind of kinds) {
       const { container, unmount } = render(<NodeGlyph kind={kind} />);
       expect(screen.getByRole("img")).toHaveAttribute("aria-label");
       shapes.add(container.querySelector("svg")!.innerHTML);
       unmount();
     }
-    expect(shapes.size).toBe(6);
+    expect(shapes.size).toBe(kinds.length);
   });
 
   it("PathLabel separates directory and file name and keeps the full path in the title", () => {
