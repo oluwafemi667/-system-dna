@@ -2,7 +2,7 @@
 
 SYSTEM DNA turns a TypeScript repository into an evidence-backed map of how it works. Every function, file, class, route and relation in the graph points to the exact source lines that justify it, and every relation says how sure the analysis is: **resolved** (confirmed by the TypeScript checker), **inferred** (the relation exists, the target is a best determination, with a stated rule), or **unresolved** (kept, with the reason, never hidden). Nothing in the product is guessed, and the analyzed code is never executed.
 
-Built for Kiroween 2026.
+Built for Kiroween 2026. Licensed under the MIT License (see LICENSE).
 
 ## What works
 
